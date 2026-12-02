@@ -1,12 +1,12 @@
 {
-  "$Comment": "Reward chest loot for a clear between the Excellent and Normal times. Which list applies and the time limits are set in Server/Evoke/VoidArenaRewards/Evoke_Void_Arena_Rewards.json.",
+  "$Comment": "Reward chest loot for a clear between the Excellent and Normal times.",
   "Container": {
     "Type": "Multiple",
     "Containers": [
       {
         "Type": "Single",
         "Item": {
-          "ItemId": "Hex_Creature_Page_1",
+          "ItemId": "Evoke_Book_Chapter_1",
           "QuantityMin": 1,
           "QuantityMax": 1
         }

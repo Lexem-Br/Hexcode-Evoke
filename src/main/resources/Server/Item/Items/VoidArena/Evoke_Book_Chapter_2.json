@@ -1,7 +1,7 @@
 {
   "TranslationProperties": {
-    "Name": "evoke.items.Hex_Creature_Page_2.name",
-    "Description": "evoke.items.Hex_Creature_Page_2.description"
+    "Name": "evoke.items.Evoke_Book_Chapter_2.name",
+    "Description": "evoke.items.Evoke_Book_Chapter_2.description"
   },
   "Icon": "Icons/ItemsGenerated/Recipe_Page.png",
   "Quality": "Rare",

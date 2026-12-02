@@ -1,5 +1,5 @@
 {
-  "$Comment": "Void Rift event arena reward chest loot for the fastest clears. Which list applies and the time limits are set in Server/Evoke/VoidArenaRewards/Void_Arena_Event_Rewards.json.",
+  "$Comment": "Void Rift event arena reward chest loot for the fastest clears.",
   "Container": {
     "Type": "Multiple",
     "Containers": [

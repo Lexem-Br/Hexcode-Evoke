@@ -1,12 +1,12 @@
 {
-  "$Comment": "Reward chest loot for the fastest clears. Which list applies and the time limits are set in Server/Evoke/VoidArenaRewards/Evoke_Void_Arena_Rewards.json.",
+  "$Comment": "Reward chest loot for the fastest clears.",
   "Container": {
     "Type": "Multiple",
     "Containers": [
       {
         "Type": "Single",
         "Item": {
-          "ItemId": "Hex_Creature_Page_1",
+          "ItemId": "Evoke_Book_Chapter_1",
           "QuantityMin": 1,
           "QuantityMax": 1
         }

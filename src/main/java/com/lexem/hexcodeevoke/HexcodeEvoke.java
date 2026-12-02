@@ -34,6 +34,7 @@ import com.lexem.hexcodeevoke.hexitems.AllowedHexCreatureMinionsAsset;
 import com.lexem.hexcodeevoke.hexitems.AllowedHexItemsAsset;
 import com.lexem.hexcodeevoke.interactions.*;
 import com.lexem.hexcodeevoke.memories.HexCreatureMemoryProvider;
+import com.lexem.hexcodeevoke.memories.VoidCreatureMemoryProvider;
 import com.lexem.hexcodeevoke.npc.actions.chest.builders.*;
 import com.lexem.hexcodeevoke.npc.actions.farming.builders.*;
 import com.lexem.hexcodeevoke.npc.actions.hexcreature.builders.*;
@@ -72,6 +73,7 @@ import com.lexem.hexcodeevoke.systems.OffHandItemStateResetSystem;
 import com.lexem.hexcodeevoke.systems.PlayerJoinSystem;
 import com.lexem.hexcodeevoke.systems.ProjectileDeflectSystem;
 import com.lexem.hexcodeevoke.systems.VoidArenaSystem;
+import com.lexem.hexcodeevoke.systems.VoidCreatureDiscoverySystem;
 import com.lexem.hexcodeevoke.systems.WorldStallWatchdogSystem;
 import com.lexem.hexcodeevoke.utils.debug.ParticleLoops;
 import com.lexem.hexcodeevoke.utils.debug.WorldStallWatchdog;
@@ -115,6 +117,7 @@ public class HexcodeEvoke extends JavaPlugin {
         this.registerCommands();
         this.registerHexItems();
         HexCreatureMemoryProvider.register();
+        VoidCreatureMemoryProvider.register();
     }
 
     private void registerAssets() {
@@ -300,6 +303,7 @@ public class HexcodeEvoke extends JavaPlugin {
         registry.registerSystem(new OffHandItemStateResetSystem());
         if (config.get().isWorldStallWatchdogEnabled()) registry.registerSystem(new WorldStallWatchdogSystem());
         registry.registerSystem(new VoidArenaSystem());
+        registry.registerSystem(new VoidCreatureDiscoverySystem());
 
         DeflectableProjectileComponent.setComponentType(registry.registerComponent(
                 DeflectableProjectileComponent.class,
