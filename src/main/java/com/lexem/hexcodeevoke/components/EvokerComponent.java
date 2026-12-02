@@ -1,28 +1,39 @@
 package com.lexem.hexcodeevoke.components;
 
 import com.hypixel.hytale.codec.Codec;
+import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.codec.KeyedCodec;
 import com.hypixel.hytale.codec.builder.BuilderCodec;
 import com.hypixel.hytale.codec.codecs.array.ArrayCodec;
+import com.hypixel.hytale.codec.codecs.map.MapCodec;
 import com.hypixel.hytale.component.Component;
 import com.hypixel.hytale.component.ComponentType;
 import com.hypixel.hytale.math.vector.Vector3dUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.lexem.hexcodeevoke.hexitems.AllowedHexItemsAsset;
-import org.checkerframework.checker.nullness.compatqual.NullableDecl;
 import org.joml.Vector3d;
 
-import java.util.Arrays;
+import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
+import java.util.function.Function;
 
 public class EvokerComponent implements Component<EntityStore> {
-    private Vector3d targetPosition;
-    private static final int BASE_MAX_HEX_CREATURES = 1;
-    private String[] selectedHexCreatures = new String[0];
-    private HexCreatureComponent[] listHexCreatures = new HexCreatureComponent[0];
-    private String[] unlockedHexCreatures = new String[0];
+    private static final int BASE_MAX_HEX_CREATURES = 0;
+    private static final String NO_WORLD = "";
+
+    private String activeWorld = NO_WORLD;
+    private final Map<String, WorldBook> worldBooks = new LinkedHashMap<>();
+    private WorldBook legacyBook;
+    private final Set<String> unlockedHexCreatures = new LinkedHashSet<>();
+    private final Set<String> discoveredVoidCreatures = new LinkedHashSet<>();
 
     private static ComponentType<EntityStore, EvokerComponent> TYPE;
 
@@ -37,208 +48,342 @@ public class EvokerComponent implements Component<EntityStore> {
     public static final BuilderCodec<EvokerComponent> CODEC = BuilderCodec
             .builder(EvokerComponent.class, EvokerComponent::new)
             .append(
+                    new KeyedCodec<>("ActiveWorld", Codec.STRING),
+                    (component, value) -> component.activeWorld = value != null ? value : NO_WORLD,
+                    component -> component.activeWorld
+            ).add()
+            .append(
+                    new KeyedCodec<>("Worlds", new MapCodec<>(WorldBook.CODEC, LinkedHashMap<String, WorldBook>::new)),
+                    (component, value) -> component.replaceWorldBooks(value),
+                    component -> component.savedWorldBooks()
+            ).add()
+            .append(
                     new KeyedCodec<>("TargetPosition", Vector3dUtil.CODEC),
-                    (component, value) -> component.targetPosition = value,
-                    component -> component.targetPosition
+                    (component, value) -> {
+                        if (value != null) component.legacyBook().targetPosition = value;
+                    },
+                    component -> component.legacyBook != null ? component.legacyBook.targetPosition : null
             ).add()
             .append(
-                    new KeyedCodec<>("SelectedHexCreatures",  Codec.STRING_ARRAY),
-                    (component, value) -> component.selectedHexCreatures = value,
-                    component -> component.selectedHexCreatures
+                    new KeyedCodec<>("SelectedHexCreatures", Codec.STRING_ARRAY),
+                    (component, value) -> {
+                        if (value != null) replace(component.legacyBook().selectedHexCreatures, value);
+                    },
+                    component -> component.legacyBook != null ? component.legacyBook.selectedHexCreatures.toArray(new String[0]) : null
             ).add()
-            .append(new KeyedCodec<>("ListHexCreatures", new ArrayCodec<>(HexCreatureComponent.CODEC, HexCreatureComponent[]::new)),
-                    (component, objects) -> component.listHexCreatures = objects,
-                    component -> component.listHexCreatures
-            )
-            .add()
+            .append(new KeyedCodec<>("ListHexCreatures", new ArrayCodec<>(HexCreatureEntry.CODEC, HexCreatureEntry[]::new)),
+                    (component, objects) -> {
+                        if (objects != null) component.legacyBook().replaceHexCreatures(objects);
+                    },
+                    component -> component.legacyBook != null ? component.legacyBook.listHexCreatures.toArray(new HexCreatureEntry[0]) : null
+            ).add()
             .append(
-                    new KeyedCodec<>("UnlockedHexCreatures",  Codec.STRING_ARRAY),
-                    (component, value) -> component.unlockedHexCreatures = value != null ? value : new String[0],
-                    component -> component.unlockedHexCreatures
+                    new KeyedCodec<>("UnlockedHexCreatures", Codec.STRING_ARRAY),
+                    (component, value) -> replace(component.unlockedHexCreatures, value),
+                    component -> component.unlockedHexCreatures.toArray(new String[0])
+            ).add()
+            .append(
+                    new KeyedCodec<>("DiscoveredVoidCreatures", Codec.STRING_ARRAY),
+                    (component, value) -> replace(component.discoveredVoidCreatures, value),
+                    component -> component.discoveredVoidCreatures.toArray(new String[0])
             ).add()
             .build();
 
-    public EvokerComponent(){}
+    public EvokerComponent() {
+    }
 
-    public EvokerComponent(
-            Vector3d targetPosition,
-            String[] selectedHexCreatures
-    ) {
-        this.targetPosition = targetPosition;
-        this.selectedHexCreatures = selectedHexCreatures;
+    private static <T> void replace(@Nonnull Collection<T> target, @Nullable T[] values) {
+        target.clear();
+        if (values == null) return;
+
+        for (T value : values) {
+            if (value != null) target.add(value);
+        }
+    }
+
+    @Nonnull
+    private WorldBook legacyBook() {
+        if (legacyBook == null) legacyBook = new WorldBook();
+        return legacyBook;
+    }
+
+    private void replaceWorldBooks(@Nullable Map<String, WorldBook> books) {
+        worldBooks.clear();
+        if (books == null) return;
+
+        books.forEach((world, book) -> {
+            if (world != null && book != null) worldBooks.put(world, book);
+        });
+    }
+
+    @Nonnull
+    private Map<String, WorldBook> savedWorldBooks() {
+        Map<String, WorldBook> saved = new LinkedHashMap<>();
+        worldBooks.forEach((world, book) -> {
+            if (!book.isEmpty()) saved.put(world, book);
+        });
+        return saved;
+    }
+
+    @Nonnull
+    private WorldBook book() {
+        return worldBooks.computeIfAbsent(activeWorld, world -> new WorldBook());
+    }
+
+    @Nonnull
+    public String getActiveWorld() {
+        return activeWorld;
+    }
+
+    public void setActiveWorld(@Nullable String worldName) {
+        activeWorld = worldName != null ? worldName : NO_WORLD;
+    }
+
+    public boolean hasLegacyData() {
+        return legacyBook != null;
+    }
+
+    public void migrateLegacyData(@Nonnull Function<String, String> worldOfHexCreature) {
+        if (legacyBook == null) return;
+
+        WorldBook legacy = legacyBook;
+        legacyBook = null;
+
+        for (HexCreatureEntry entry : legacy.listHexCreatures) {
+            String world = entry.getUUID() != null ? worldOfHexCreature.apply(entry.getUUID()) : null;
+            WorldBook target = worldBooks.computeIfAbsent(world != null ? world : activeWorld, name -> new WorldBook());
+            target.addHexCreature(entry);
+            if (legacy.selectedHexCreatures.contains(entry.getUUID())) target.selectedHexCreatures.add(entry.getUUID());
+        }
+
+        if (legacy.targetPosition != null && book().targetPosition == null) book().targetPosition = legacy.targetPosition;
     }
 
     public Vector3d getTargetPosition() {
-        return targetPosition;
+        return book().targetPosition;
     }
 
     public void setTargetPosition(Vector3d newTargetPosition) {
-        this.targetPosition = newTargetPosition;
+        book().targetPosition = newTargetPosition;
     }
 
     public int getMaxHexCreatures() {
         int max = BASE_MAX_HEX_CREATURES;
-        for (String entityId : unlockedHexCreatures) {
-            if (AllowedHexItemsAsset.isEvokeHexCreature(entityId) && AllowedHexItemsAsset.getMainEntityId(entityId).equals(entityId)) max++;
+        Set<String> counted = new HashSet<>();
+        for (AllowedHexItemsAsset.HexItem hexItem : AllowedHexItemsAsset.getAll()) {
+            AllowedHexItemsAsset.HexItem mainItem = AllowedHexItemsAsset.getMainItem(hexItem);
+            String entityId = mainItem.getEntityId();
+            if (!AllowedHexItemsAsset.isEvokeHexCreature(entityId) || !counted.add(entityId)) continue;
+            if (!mainItem.requiresUnlock() || unlockedHexCreatures.contains(entityId)) max++;
         }
         return max;
     }
 
-    public HexCreatureComponent[] getListHexCreatures() {
-        return listHexCreatures;
+    @Nonnull
+    public List<HexCreatureEntry> getListHexCreatures() {
+        return List.copyOf(book().listHexCreatures);
     }
 
-    public String[] getSelectedHexCreatures() { return selectedHexCreatures; }
-
-    public boolean hexCreatureBelongsToPlayer(String uuid) {
-        for (String s : getHexCreatureUUIDs()) {
-            if (s.equals(uuid)) return true;
+    @Nonnull
+    public List<HexCreatureEntry> getHexCreaturesInAllWorlds() {
+        List<HexCreatureEntry> entries = new ArrayList<>();
+        for (WorldBook book : worldBooks.values()) {
+            entries.addAll(book.listHexCreatures);
         }
-        return false;
+        return entries;
     }
 
-    public void addSelectedHexCreature(String uuid) {
-        Set<String> uuidSet = new HashSet<>(Arrays.asList(selectedHexCreatures));
-        if (uuidSet.contains(uuid)) { return; }
+    @Nonnull
+    public List<String> getSelectedHexCreatures() {
+        return List.copyOf(book().selectedHexCreatures);
+    }
 
-        String[] newArray = new String[selectedHexCreatures.length + 1];
-        System.arraycopy(selectedHexCreatures, 0, newArray, 0, selectedHexCreatures.length);
-        newArray[selectedHexCreatures.length] = uuid;
-        selectedHexCreatures = newArray;
+    public int getSelectedCount() {
+        return book().selectedHexCreatures.size();
+    }
+
+    public boolean hasSelection() {
+        return !book().selectedHexCreatures.isEmpty();
+    }
+
+    public boolean isSelected(@Nullable String uuid) {
+        return uuid != null && book().selectedHexCreatures.contains(uuid);
+    }
+
+    public boolean hexCreatureBelongsToPlayer(@Nullable String uuid) {
+        return getHexCreatureByUUID(uuid) != null;
+    }
+
+    public void addSelectedHexCreature(@Nullable String uuid) {
+        if (uuid != null) book().selectedHexCreatures.add(uuid);
     }
 
     public void clearSelectedHexCreatures() {
-        selectedHexCreatures = new String[0];
+        book().selectedHexCreatures.clear();
     }
 
-    public void removeSelectedHexCreature(String uuid) {
-        int count = 0;
-        for (String s : selectedHexCreatures) {
-            if (!s.equals(uuid)) count++;
-        }
-
-        String[] newArray = new String[count];
-        int index = 0;
-        for (String s : selectedHexCreatures) {
-            if (!s.equals(uuid)) {
-                newArray[index++] = s;
-            }
-        }
-        selectedHexCreatures = newArray;
+    public void removeSelectedHexCreature(@Nullable String uuid) {
+        book().selectedHexCreatures.remove(uuid);
     }
 
-    public HexCreatureComponent getHexCreatureByUUID(String npcUUID) {
-        for (HexCreatureComponent hc : listHexCreatures) {
-            if (npcUUID != null && npcUUID.equals(hc.getUUID())) {
-                return hc;
-            }
-        }
-
-        return null;
+    @Nullable
+    public HexCreatureEntry getHexCreatureByUUID(@Nullable String npcUUID) {
+        return book().getHexCreatureByUUID(npcUUID);
     }
 
-    public String[] getHexCreatureUUIDs() {
-        String[] uuids = new String[listHexCreatures.length];
-        for (int i = 0; i < listHexCreatures.length; i++) {
-            uuids[i] = listHexCreatures[i].getUUID();
+    @Nonnull
+    public List<String> getHexCreatureUUIDs() {
+        return book().getHexCreatureUUIDs();
+    }
+
+    @Nonnull
+    public List<String> getHexCreatureUUIDsInAllWorlds() {
+        List<String> uuids = new ArrayList<>();
+        for (WorldBook book : worldBooks.values()) {
+            uuids.addAll(book.getHexCreatureUUIDs());
         }
         return uuids;
     }
 
-    public void addHexCreature(HexCreatureComponent hexCreature) {
-        HexCreatureComponent[] newArray = new HexCreatureComponent[listHexCreatures.length + 1];
-        System.arraycopy(listHexCreatures, 0, newArray, 0, listHexCreatures.length);
-        newArray[listHexCreatures.length] = hexCreature;
-        listHexCreatures = newArray;
+    public int getHexCreatureCount() {
+        return book().listHexCreatures.size();
     }
 
-    public void removeHexCreature(HexCreatureComponent hexCreature) {
-        if (hexCreature == null) return;
-        removeHexCreatureByUUID(hexCreature.getUUID());
+    public void addHexCreature(@Nonnull HexCreatureEntry hexCreature) {
+        book().addHexCreature(hexCreature);
     }
 
-    public void removeHexCreatureByUUID(String uuid) {
-        if (uuid == null) return;
+    public boolean removeHexCreatureByUUID(@Nullable String uuid) {
+        if (uuid == null) return false;
 
-        removeSelectedHexCreature(uuid);
-
-        int count = 0;
-        for (HexCreatureComponent s : listHexCreatures) {
-            if (!uuid.equals(s.getUUID())) count++;
+        boolean removed = false;
+        for (WorldBook book : worldBooks.values()) {
+            removed |= book.removeHexCreature(uuid);
         }
-
-        HexCreatureComponent[] newArray = new HexCreatureComponent[count];
-        int index = 0;
-        for (HexCreatureComponent s : listHexCreatures) {
-            if (!uuid.equals(s.getUUID())) {
-                newArray[index++] = s;
-            }
-        }
-        listHexCreatures = newArray;
+        return removed;
     }
 
     public boolean pruneSelection() {
-        Set<String> ownedUUIDs = new HashSet<>(Arrays.asList(getHexCreatureUUIDs()));
-
-        int count = 0;
-        for (String s : selectedHexCreatures) {
-            if (ownedUUIDs.contains(s)) count++;
-        }
-        if (count == selectedHexCreatures.length) return false;
-
-        String[] newArray = new String[count];
-        int index = 0;
-        for (String s : selectedHexCreatures) {
-            if (ownedUUIDs.contains(s)) newArray[index++] = s;
-        }
-        selectedHexCreatures = newArray;
-        return true;
+        WorldBook book = book();
+        return book.selectedHexCreatures.removeIf(uuid -> book.getHexCreatureByUUID(uuid) == null);
     }
 
-    public String[] getUnlockedHexCreatures() { return unlockedHexCreatures; }
-
-    public boolean isHexCreatureUnlocked(String entityId) {
-        for (String s : unlockedHexCreatures) {
-            if (s.equals(entityId)) return true;
-        }
-        return false;
+    @Nonnull
+    public List<String> getUnlockedHexCreatures() {
+        return List.copyOf(unlockedHexCreatures);
     }
 
-    public boolean unlockHexCreature(String entityId) {
-        if (entityId == null || entityId.isEmpty() || isHexCreatureUnlocked(entityId)) return false;
+    public boolean isHexCreatureUnlocked(@Nullable String entityId) {
+        return entityId != null && unlockedHexCreatures.contains(entityId);
+    }
 
-        String[] newArray = new String[unlockedHexCreatures.length + 1];
-        System.arraycopy(unlockedHexCreatures, 0, newArray, 0, unlockedHexCreatures.length);
-        newArray[unlockedHexCreatures.length] = entityId;
-        unlockedHexCreatures = newArray;
-        return true;
+    public boolean unlockHexCreature(@Nullable String entityId) {
+        if (entityId == null || entityId.isEmpty()) return false;
+
+        return unlockedHexCreatures.add(entityId);
+    }
+
+    public boolean isVoidCreatureDiscovered(@Nullable String id) {
+        return id != null && discoveredVoidCreatures.contains(id);
+    }
+
+    public boolean discoverVoidCreature(@Nullable String id) {
+        if (id == null || id.isEmpty()) return false;
+
+        return discoveredVoidCreatures.add(id);
     }
 
     public boolean canAddHexCreature() {
-        return listHexCreatures.length < getMaxHexCreatures();
+        return getHexCreatureCount() < getMaxHexCreatures();
     }
 
     public boolean canSelectHexCreature(int wandMaxSelection) {
-        return selectedHexCreatures.length < wandMaxSelection;
+        return getSelectedCount() < wandMaxSelection;
     }
 
-    @NullableDecl
+    @Nonnull
     @Override
-    public Component<EntityStore> clone() {
-        EvokerComponent clone = new EvokerComponent(
-                this.targetPosition,
-                this.selectedHexCreatures.clone()
-        );
-        clone.listHexCreatures = this.listHexCreatures.clone();
-        clone.unlockedHexCreatures = this.unlockedHexCreatures.clone();
-        return clone;
+    public EvokerComponent clone() {
+        ExtraInfo extraInfo = new ExtraInfo();
+        return CODEC.decode(CODEC.encode(this, extraInfo), extraInfo);
     }
 
     @Override
     public String toString() {
         return "EvokerComponent{" +
-                "targetPosition=" + targetPosition +
-                ", selectedHexCreatures=" + Arrays.toString(selectedHexCreatures) +
+                "activeWorld=" + activeWorld +
+                ", worlds=" + worldBooks.keySet() +
+                ", selectedHexCreatures=" + book().selectedHexCreatures +
                 '}';
+    }
+
+    public static class WorldBook {
+        public static final BuilderCodec<WorldBook> CODEC = BuilderCodec
+                .builder(WorldBook.class, WorldBook::new)
+                .append(
+                        new KeyedCodec<>("TargetPosition", Vector3dUtil.CODEC),
+                        (book, value) -> book.targetPosition = value,
+                        book -> book.targetPosition
+                ).add()
+                .append(
+                        new KeyedCodec<>("SelectedHexCreatures", Codec.STRING_ARRAY),
+                        (book, value) -> replace(book.selectedHexCreatures, value),
+                        book -> book.selectedHexCreatures.toArray(new String[0])
+                ).add()
+                .append(new KeyedCodec<>("ListHexCreatures", new ArrayCodec<>(HexCreatureEntry.CODEC, HexCreatureEntry[]::new)),
+                        (book, objects) -> book.replaceHexCreatures(objects),
+                        book -> book.listHexCreatures.toArray(new HexCreatureEntry[0])
+                ).add()
+                .build();
+
+        private Vector3d targetPosition;
+        private final Set<String> selectedHexCreatures = new LinkedHashSet<>();
+        private final List<HexCreatureEntry> listHexCreatures = new ArrayList<>();
+
+        public WorldBook() {
+        }
+
+        private boolean isEmpty() {
+            return targetPosition == null && selectedHexCreatures.isEmpty() && listHexCreatures.isEmpty();
+        }
+
+        private void replaceHexCreatures(@Nullable HexCreatureEntry[] entries) {
+            listHexCreatures.clear();
+            if (entries == null) return;
+
+            for (HexCreatureEntry entry : entries) {
+                if (entry != null) addHexCreature(entry);
+            }
+        }
+
+        @Nullable
+        private HexCreatureEntry getHexCreatureByUUID(@Nullable String npcUUID) {
+            if (npcUUID == null) return null;
+
+            for (HexCreatureEntry hc : listHexCreatures) {
+                if (npcUUID.equals(hc.getUUID())) return hc;
+            }
+            return null;
+        }
+
+        @Nonnull
+        private List<String> getHexCreatureUUIDs() {
+            List<String> uuids = new ArrayList<>(listHexCreatures.size());
+            for (HexCreatureEntry entry : listHexCreatures) {
+                uuids.add(entry.getUUID());
+            }
+            return uuids;
+        }
+
+        private void addHexCreature(@Nonnull HexCreatureEntry hexCreature) {
+            if (getHexCreatureByUUID(hexCreature.getUUID()) != null) return;
+
+            listHexCreatures.add(hexCreature);
+        }
+
+        private boolean removeHexCreature(@Nonnull String uuid) {
+            selectedHexCreatures.remove(uuid);
+            return listHexCreatures.removeIf(entry -> uuid.equals(entry.getUUID()));
+        }
     }
 }

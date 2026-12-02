@@ -13,13 +13,18 @@ import com.hypixel.hytale.server.core.plugin.JavaPluginInit;
 import com.hypixel.hytale.server.core.plugin.PluginBase;
 import com.hypixel.hytale.server.core.plugin.PluginManager;
 import com.hypixel.hytale.server.core.universe.Universe;
+import com.hypixel.hytale.server.core.universe.world.events.RemoveWorldEvent;
+import com.hypixel.hytale.server.core.util.Config;
 import com.hypixel.hytale.server.npc.NPCPlugin;
+import com.lexem.hexcodeevoke.assets.VoidArenaRewardsAsset;
 import com.lexem.hexcodeevoke.builtin.HexcodeBuiltin;
 import com.lexem.hexcodeevoke.commands.EvokerCommand;
+import com.lexem.hexcodeevoke.commands.VoidArenaCommand;
+import com.lexem.hexcodeevoke.components.DeflectableProjectileComponent;
+import com.lexem.hexcodeevoke.components.EssenceTrayComponent;
 import com.lexem.hexcodeevoke.components.EvokerComponent;
 import com.lexem.hexcodeevoke.components.HexCreatureComponent;
 import com.lexem.hexcodeevoke.components.HexCreatureMinionComponent;
-import com.lexem.hexcodeevoke.components.EssenceTrayComponent;
 import com.lexem.hexcodeevoke.components.MannequinArmorComponent;
 import com.lexem.hexcodeevoke.events.SaveHexCreatureEvent;
 import com.lexem.hexcodeevoke.events.SaveHexCreatureMinionEvent;
@@ -29,11 +34,28 @@ import com.lexem.hexcodeevoke.hexitems.AllowedHexCreatureMinionsAsset;
 import com.lexem.hexcodeevoke.hexitems.AllowedHexItemsAsset;
 import com.lexem.hexcodeevoke.interactions.*;
 import com.lexem.hexcodeevoke.memories.HexCreatureMemoryProvider;
-import com.lexem.hexcodeevoke.npc.actions.builders.*;
+import com.lexem.hexcodeevoke.memories.VoidCreatureMemoryProvider;
+import com.lexem.hexcodeevoke.npc.actions.chest.builders.*;
+import com.lexem.hexcodeevoke.npc.actions.farming.builders.*;
+import com.lexem.hexcodeevoke.npc.actions.hexcreature.builders.*;
+import com.lexem.hexcodeevoke.npc.actions.minion.builders.*;
+import com.lexem.hexcodeevoke.npc.actions.movement.builders.*;
+import com.lexem.hexcodeevoke.npc.actions.refuel.builders.*;
+import com.lexem.hexcodeevoke.npc.actions.voidarena.builders.*;
 import com.lexem.hexcodeevoke.npc.bodymotions.builders.BuilderTeleportHexCreature;
-import com.lexem.hexcodeevoke.npc.filters.builders.*;
-import com.lexem.hexcodeevoke.npc.sensors.builders.*;
+import com.lexem.hexcodeevoke.npc.filters.chest.builders.*;
+import com.lexem.hexcodeevoke.npc.filters.farming.builders.*;
+import com.lexem.hexcodeevoke.npc.filters.inventory.builders.*;
+import com.lexem.hexcodeevoke.npc.filters.minion.builders.*;
+import com.lexem.hexcodeevoke.npc.filters.owner.builders.*;
+import com.lexem.hexcodeevoke.npc.sensors.chest.builders.*;
+import com.lexem.hexcodeevoke.npc.sensors.farming.builders.*;
+import com.lexem.hexcodeevoke.npc.sensors.movement.builders.*;
+import com.lexem.hexcodeevoke.npc.sensors.owner.builders.*;
+import com.lexem.hexcodeevoke.npc.sensors.refuel.builders.*;
 import com.lexem.hexcodeevoke.resources.HexCreatureRegistry;
+import com.lexem.hexcodeevoke.resources.VoidArenaRegistry;
+import com.lexem.hexcodeevoke.systems.EssenceTraySystems;
 import com.lexem.hexcodeevoke.systems.HexCreatureBreathingSystem;
 import com.lexem.hexcodeevoke.systems.HexCreatureClimbStateSystem;
 import com.lexem.hexcodeevoke.systems.HexCreatureComponentsSystem;
@@ -45,24 +67,30 @@ import com.lexem.hexcodeevoke.systems.HexCreatureRevocationSystem;
 import com.lexem.hexcodeevoke.systems.HexCreatureStateRestoreSystem;
 import com.lexem.hexcodeevoke.systems.HexCreatureStateSaveSystem;
 import com.lexem.hexcodeevoke.systems.HexCreatureTrackingSystem;
-import com.lexem.hexcodeevoke.systems.EssenceTraySystems;
 import com.lexem.hexcodeevoke.systems.MannequinArmorSystems;
 import com.lexem.hexcodeevoke.systems.NPCDeathSystem;
 import com.lexem.hexcodeevoke.systems.OffHandItemStateResetSystem;
 import com.lexem.hexcodeevoke.systems.PlayerJoinSystem;
+import com.lexem.hexcodeevoke.systems.ProjectileDeflectSystem;
+import com.lexem.hexcodeevoke.systems.VoidArenaSystem;
+import com.lexem.hexcodeevoke.systems.VoidCreatureDiscoverySystem;
 import com.lexem.hexcodeevoke.systems.WorldStallWatchdogSystem;
-import com.lexem.hexcodeevoke.utils.WorldStallWatchdog;
+import com.lexem.hexcodeevoke.utils.debug.ParticleLoops;
+import com.lexem.hexcodeevoke.utils.debug.WorldStallWatchdog;
+import com.lexem.hexcodeevoke.utils.voidarena.VoidArenaManager;
 import com.riprod.patchly.PatchManager;
-import org.checkerframework.checker.nullness.compatqual.NonNullDecl;
+
+import javax.annotation.Nonnull;
 
 public class HexcodeEvoke extends JavaPlugin {
 
     private final PatchManager patchManager;
+    private final Config<HexcodeEvokeConfig> config = withConfig(HexcodeEvokeConfig.CODEC);
     private static HexcodeEvoke instance;
 
     private static final HytaleLogger LOGGER = HytaleLogger.forEnclosingClass();
 
-    public HexcodeEvoke(@NonNullDecl JavaPluginInit init) {
+    public HexcodeEvoke(@Nonnull JavaPluginInit init) {
         super(init);
         patchManager = new PatchManager(this);
         instance = this;
@@ -72,7 +100,7 @@ public class HexcodeEvoke extends JavaPlugin {
     @Override
     protected void setup() {
         LOGGER.atInfo().log("Setting up plugin " + this.getName());
-        WorldStallWatchdog.start();
+        if (config.get().isWorldStallWatchdogEnabled()) WorldStallWatchdog.start();
         patchManager.install();
 
         if (isHexcodePresent()) {
@@ -85,9 +113,11 @@ public class HexcodeEvoke extends JavaPlugin {
         this.registerNPCComponents();
         this.registerComponents();
         this.registerEvents();
+        com.lexem.hexcodeevoke.pages.HCProfilePage.registerPacketFilter();
         this.registerCommands();
         this.registerHexItems();
         HexCreatureMemoryProvider.register();
+        VoidCreatureMemoryProvider.register();
     }
 
     private void registerAssets() {
@@ -107,25 +137,33 @@ public class HexcodeEvoke extends JavaPlugin {
                         .setKeyFunction(AllowedHexCreatureMinionsAsset::getId)
                         .build());
 
+        AssetRegistry.register(
+                HytaleAssetStore
+                        .builder(VoidArenaRewardsAsset.class, new DefaultAssetMap<String, VoidArenaRewardsAsset>())
+                        .setPath("Evoke/VoidArenaRewards")
+                        .setCodec(VoidArenaRewardsAsset.CODEC)
+                        .setKeyFunction(VoidArenaRewardsAsset::getId)
+                        .build());
+
         getEventRegistry().register(LoadedAssetsEvent.class, AllowedHexItemsAsset.class, this::onHexItemsLoaded);
         getEventRegistry().register(RemovedAssetsEvent.class, AllowedHexItemsAsset.class, this::onHexItemsRemoved);
         getEventRegistry().register(LoadedAssetsEvent.class, AllowedHexCreatureMinionsAsset.class, this::onHexMinionsLoaded);
         getEventRegistry().register(RemovedAssetsEvent.class, AllowedHexCreatureMinionsAsset.class, this::onHexMinionsRemoved);
     }
 
-    private void onHexItemsLoaded(@NonNullDecl LoadedAssetsEvent<String, AllowedHexItemsAsset, DefaultAssetMap<String, AllowedHexItemsAsset>> event) {
+    private void onHexItemsLoaded(@Nonnull LoadedAssetsEvent<String, AllowedHexItemsAsset, DefaultAssetMap<String, AllowedHexItemsAsset>> event) {
         AllowedHexItemsAsset.invalidateCache();
     }
 
-    private void onHexItemsRemoved(@NonNullDecl RemovedAssetsEvent<String, AllowedHexItemsAsset, DefaultAssetMap<String, AllowedHexItemsAsset>> event) {
+    private void onHexItemsRemoved(@Nonnull RemovedAssetsEvent<String, AllowedHexItemsAsset, DefaultAssetMap<String, AllowedHexItemsAsset>> event) {
         AllowedHexItemsAsset.invalidateCache();
     }
 
-    private void onHexMinionsLoaded(@NonNullDecl LoadedAssetsEvent<String, AllowedHexCreatureMinionsAsset, DefaultAssetMap<String, AllowedHexCreatureMinionsAsset>> event) {
+    private void onHexMinionsLoaded(@Nonnull LoadedAssetsEvent<String, AllowedHexCreatureMinionsAsset, DefaultAssetMap<String, AllowedHexCreatureMinionsAsset>> event) {
         AllowedHexCreatureMinionsAsset.invalidateCache();
     }
 
-    private void onHexMinionsRemoved(@NonNullDecl RemovedAssetsEvent<String, AllowedHexCreatureMinionsAsset, DefaultAssetMap<String, AllowedHexCreatureMinionsAsset>> event) {
+    private void onHexMinionsRemoved(@Nonnull RemovedAssetsEvent<String, AllowedHexCreatureMinionsAsset, DefaultAssetMap<String, AllowedHexCreatureMinionsAsset>> event) {
         AllowedHexCreatureMinionsAsset.invalidateCache();
     }
 
@@ -157,7 +195,6 @@ public class HexcodeEvoke extends JavaPlugin {
         npcPlugin.registerCoreComponentType("Evoke:TakeChestTask", BuilderActionTakeChestTask::new);
         npcPlugin.registerCoreComponentType("Evoke:TransferItemsToTargetNPC", BuilderActionTransferItemsToTargetNPC::new);
         npcPlugin.registerCoreComponentType("Evoke:MinionCreateSearchTasks", BuilderActionMinionCreateSearchTasks::new);
-        npcPlugin.registerCoreComponentType("Evoke:DespawnHC", BuilderDespawnHC::new);
         npcPlugin.registerCoreComponentType("Evoke:Unstuck", BuilderActionUnstuck::new);
         npcPlugin.registerCoreComponentType("Evoke:FairyFlight", BuilderActionFairyFlight::new);
         npcPlugin.registerCoreComponentType("Evoke:AbandonMinionTask", BuilderActionAbandonMinionTask::new);
@@ -171,6 +208,12 @@ public class HexcodeEvoke extends JavaPlugin {
         npcPlugin.registerCoreComponentType("Evoke:FinishRefuel", BuilderActionFinishRefuel::new);
         npcPlugin.registerCoreComponentType("Evoke:SnapToBlockCenter", BuilderActionSnapToBlockCenter::new);
         npcPlugin.registerCoreComponentType("Evoke:TransportItems", BuilderActionTransportItems::new);
+        npcPlugin.registerCoreComponentType("Evoke:VoidArenaWave", () -> new BuilderActionVoidArenaWave(false));
+        npcPlugin.registerCoreComponentType("Evoke:VoidArenaWaveCleared", () -> new BuilderActionVoidArenaWave(true));
+        npcPlugin.registerCoreComponentType("Evoke:VoidArenaVictory", BuilderActionVoidArenaVictory::new);
+        npcPlugin.registerCoreComponentType("Evoke:VoidArenaSpawn", BuilderActionVoidArenaSpawn::new);
+        npcPlugin.registerCoreComponentType("Evoke:VoidArenaBlink", BuilderActionVoidArenaBlink::new);
+        npcPlugin.registerCoreComponentType("Evoke:InterruptAttack", BuilderActionInterruptAttack::new);
     }
 
     private void registerBodyMotions(NPCPlugin npcPlugin) {
@@ -197,7 +240,6 @@ public class HexcodeEvoke extends JavaPlugin {
         npcPlugin.registerCoreComponentType("Evoke:MinionHasActiveTask", BuilderFilterMinionHasActiveTask::new);
         npcPlugin.registerCoreComponentType("Evoke:CanTransferItemsToTargetNPC", BuilderFilterCanTransferItemsToTargetNPC::new);
         npcPlugin.registerCoreComponentType("Evoke:IsTargetCrouch", BuilderFilterIsTargetCrouch::new);
-        npcPlugin.registerCoreComponentType("Evoke:DespawnHC", BuilderFilterIsTargetCrouch::new);
     }
 
     private void registerSensors(NPCPlugin npcPlugin) {
@@ -222,49 +264,65 @@ public class HexcodeEvoke extends JavaPlugin {
     }
 
     private void registerComponents() {
-        var registery = getEntityStoreRegistry();
+        var registry = getEntityStoreRegistry();
 
-        var evokerType = registery.registerComponent(
+        var evokerType = registry.registerComponent(
                 EvokerComponent.class,
                 "Evoker_PlayerData",
                 EvokerComponent.CODEC
         );
         EvokerComponent.setComponentType(evokerType);
 
-        var hexCreatureType = registery.registerComponent(
+        var hexCreatureType = registry.registerComponent(
                 HexCreatureComponent.class,
                 "HexCreature_Data",
                 HexCreatureComponent.CODEC
         );
         HexCreatureComponent.setComponentType(hexCreatureType);
 
-        var hexCreatureMinionType = registery.registerComponent(
+        var hexCreatureMinionType = registry.registerComponent(
                 HexCreatureMinionComponent.class,
                 "HexCreatureMinion_Data",
                 HexCreatureMinionComponent.CODEC
         );
         HexCreatureMinionComponent.setComponentType(hexCreatureMinionType);
 
-        registery.registerSystem(new PlayerJoinSystem());
-        registery.registerSystem(new HexCreatureComponentsSystem());
-        registery.registerSystem(new HexCreatureRevocationSystem());
-        registery.registerSystem(new NPCDeathSystem());
-        registery.registerSystem(new HexCreatureTrackingSystem());
-        registery.registerSystem(new HexCreatureStateSaveSystem());
-        registery.registerSystem(new HexCreatureStateRestoreSystem());
-        registery.registerSystem(new HexCreaturePickupSystem());
-        registery.registerSystem(new HexCreatureLifeEssenceSystem());
-        registery.registerSystem(new HexCreatureClimbStateSystem());
-        registery.registerSystem(new HexCreatureCrawlSystem());
-        registery.registerSystem(new HexCreatureFlightSystem());
-        registery.registerSystem(new HexCreatureBreathingSystem());
-        registery.registerSystem(new OffHandItemStateResetSystem());
-        registery.registerSystem(new WorldStallWatchdogSystem());
+        registry.registerSystem(new PlayerJoinSystem());
+        registry.registerSystem(new HexCreatureComponentsSystem());
+        registry.registerSystem(new HexCreatureRevocationSystem());
+        registry.registerSystem(new NPCDeathSystem());
+        registry.registerSystem(new HexCreatureTrackingSystem());
+        registry.registerSystem(new HexCreatureStateSaveSystem());
+        registry.registerSystem(new HexCreatureStateRestoreSystem());
+        registry.registerSystem(new HexCreaturePickupSystem());
+        registry.registerSystem(new HexCreatureLifeEssenceSystem());
+        registry.registerSystem(new HexCreatureClimbStateSystem());
+        registry.registerSystem(new HexCreatureCrawlSystem());
+        registry.registerSystem(new HexCreatureFlightSystem());
+        registry.registerSystem(new HexCreatureBreathingSystem());
+        registry.registerSystem(new OffHandItemStateResetSystem());
+        if (config.get().isWorldStallWatchdogEnabled()) registry.registerSystem(new WorldStallWatchdogSystem());
+        registry.registerSystem(new VoidArenaSystem());
+        registry.registerSystem(new VoidCreatureDiscoverySystem());
+
+        DeflectableProjectileComponent.setComponentType(registry.registerComponent(
+                DeflectableProjectileComponent.class,
+                () -> {
+                    throw new UnsupportedOperationException();
+                }
+        ));
+        registry.registerSystem(new ProjectileDeflectSystem());
 
         HexCreatureRegistry.setResourceType(Universe.registerResource(
                 HexCreatureRegistry.class,
                 HexCreatureRegistry.ID,
                 HexCreatureRegistry.CODEC
+        ));
+
+        VoidArenaRegistry.setResourceType(Universe.registerResource(
+                VoidArenaRegistry.class,
+                VoidArenaRegistry.ID,
+                VoidArenaRegistry.CODEC
         ));
 
         var chunkRegistry = getChunkStoreRegistry();
@@ -292,19 +350,27 @@ public class HexcodeEvoke extends JavaPlugin {
     private void registerEvents() {
         getEventRegistry().register(SaveHexCreatureEvent.class, new SaveHexCreatureHandler());
         getEventRegistry().register(SaveHexCreatureMinionEvent.class, new SaveHexCreatureMinionHandler());
+        getEventRegistry().registerGlobal(RemoveWorldEvent.class, VoidArenaManager::onWorldRemoved);
     }
 
     private void registerCommands() {
         getCommandRegistry().registerCommand(new EvokerCommand());
+        getCommandRegistry().registerCommand(new VoidArenaCommand());
     }
 
     private void registerHexItems() {
-        this.getCodecRegistry(Interaction.CODEC).register("EvokeHexCreature", HexCreatureInteraction.class, HexCreatureInteraction.CODEC);
-        this.getCodecRegistry(Interaction.CODEC).register("EvokeTargetSelection", TargetSelectionInteraction.class, TargetSelectionInteraction.CODEC);
-        this.getCodecRegistry(Interaction.CODEC).register("EvokeFollow", FollowInteraction.class, FollowInteraction.CODEC);
-        this.getCodecRegistry(Interaction.CODEC).register("OpenEvokeBook", OpenEvokeBookInteraction.class, OpenEvokeBookInteraction.CODEC);
-        this.getCodecRegistry(Interaction.CODEC).register("EvokeHCSelection", HCSelectionInteraction.class, HCSelectionInteraction.CODEC);
-        this.getCodecRegistry(Interaction.CODEC).register("ChangeStatWandParticles", ChangeStatWandParticlesInteraction.class, ChangeStatWandParticlesInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:HexCreature", HexCreatureInteraction.class, HexCreatureInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:TargetSelection", TargetSelectionInteraction.class, TargetSelectionInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:Follow", FollowInteraction.class, FollowInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:OpenBook", OpenEvokeBookInteraction.class, OpenEvokeBookInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:HCSelection", HCSelectionInteraction.class, HCSelectionInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:ChangeStatWandParticles", ChangeStatWandParticlesInteraction.class, ChangeStatWandParticlesInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("EvokeHexCreature", InteractionAliases.HexCreature.class, InteractionAliases.HexCreature.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("EvokeTargetSelection", InteractionAliases.TargetSelection.class, InteractionAliases.TargetSelection.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("EvokeFollow", InteractionAliases.Follow.class, InteractionAliases.Follow.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("OpenEvokeBook", InteractionAliases.OpenBook.class, InteractionAliases.OpenBook.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("EvokeHCSelection", InteractionAliases.HCSelection.class, InteractionAliases.HCSelection.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("ChangeStatWandParticles", InteractionAliases.ChangeStatWandParticles.class, InteractionAliases.ChangeStatWandParticles.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:Summon", SummonInteraction.class, SummonInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:IsHoldingCondition", IsHoldingConditionInteraction.class, IsHoldingConditionInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:OffHandContextCondition", OffHandContextConditionInteraction.class, OffHandContextConditionInteraction.CODEC);
@@ -312,12 +378,20 @@ public class HexcodeEvoke extends JavaPlugin {
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:SendMessage", SendMessageInteraction.class, SendMessageInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:MainHandReplace", MainHandReplaceInteraction.class, MainHandReplaceInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:MannequinArmor", MannequinArmorInteraction.class, MannequinArmorInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:VoidArenaPortal", VoidArenaPortalInteraction.class, VoidArenaPortalInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:VoidArenaActivate", VoidArenaActivateInteraction.class, VoidArenaActivateInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:OpenVoidArenaPortal", OpenVoidArenaPortalInteraction.class, OpenVoidArenaPortalInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:DeflectableProjectile", DeflectableProjectileInteraction.class, DeflectableProjectileInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:HitDetailEffect", HitDetailEffectInteraction.class, HitDetailEffectInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:UnlockHexCreature", UnlockHexCreatureInteraction.class, UnlockHexCreatureInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:UnlockRecipe", UnlockRecipeInteraction.class, UnlockRecipeInteraction.CODEC);
     }
 
     @Override
     protected void shutdown() {
         LOGGER.atInfo().log("Shutting down plugin " + this.getName());
         WorldStallWatchdog.stop();
+        ParticleLoops.stopAll();
     }
 
     public static HexcodeEvoke get() {

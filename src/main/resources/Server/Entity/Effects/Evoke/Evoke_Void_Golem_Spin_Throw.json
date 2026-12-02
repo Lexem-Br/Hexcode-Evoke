@@ -1,0 +1,5 @@
+{
+  "$Comment": "Applied to the Void Golem during the heavy spin. The role reads it to throw Creeping Torches around itself.",
+  "Duration": 0.5,
+  "OverlapBehavior": "Overwrite"
+}

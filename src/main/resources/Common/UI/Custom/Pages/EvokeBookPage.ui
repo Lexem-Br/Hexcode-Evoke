@@ -64,6 +64,14 @@ Group {
             Anchor: (Width: 150, Height: 34);
             Style: @TabStyle;
         }
+
+        Group { Anchor: (Width: 4); }
+
+        TextButton #VoidCreaturesTab {
+            Text: "Void Creatures";
+            Anchor: (Width: 150, Height: 34);
+            Style: @TabStyle;
+        }
     }
 
     Group #Book {

@@ -1,0 +1,42 @@
+{
+  "Type": "Selector",
+  "$Comment": "Void Golem half health roar: every player close to the golem is thrown away from it. The round sonic impact is the Hexcode Beam_Impact in white, scaled up to the roar.",
+  "RunTime": 0.1,
+  "Effects": {
+    "WorldSoundEventId": "SFX_Golem_Earth_Slam_Impact",
+    "Particles": [
+      {
+        "SystemId": "Void_Golem_Roar_Impact",
+        "TargetEntityPart": "Entity",
+        "PositionOffset": { "Y": 2 },
+        "Scale": 4
+      }
+    ]
+  },
+  "Selector": {
+    "Id": "Horizontal",
+    "Direction": "ToLeft",
+    "TestLineOfSight": false,
+    "ExtendTop": 2,
+    "ExtendBottom": 3,
+    "StartDistance": 0.5,
+    "EndDistance": 8,
+    "Length": 360,
+    "RollOffset": 0,
+    "YawStartOffset": -90
+  },
+  "HitEntityRules": [
+    {
+      "Matchers": [
+        {
+          "Type": "Player"
+        }
+      ],
+      "Next": {
+        "Interactions": [
+          "Void_Golem_Roar_Knockback"
+        ]
+      }
+    }
+  ]
+}

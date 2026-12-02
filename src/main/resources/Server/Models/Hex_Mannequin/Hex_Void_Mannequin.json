@@ -26,9 +26,37 @@
     {
       "Model": "NPC/Mannequin/Attachments/Root.blockymodel",
       "Texture": "NPC/Mannequin/Attachments/Root.png"
+    },
+    {
+      "Model": "NPC/Mannequin/Attachments/Eyes_Mannequin.blockymodel",
+      "Texture": "NPC/Mannequin/Attachments/Eyes_Mannequin.png"
     }
   ],
   "AnimationSets": {
+    "Alerted": {
+      "Animations": [
+        {
+          "Animation": "NPC/Common/Evoke_Empty.blockyanim",
+          "Looping": false
+        }
+      ]
+    },
+    "Laydown": {
+      "Animations": [
+        {
+          "Animation": "NPC/Common/Evoke_Empty.blockyanim",
+          "Looping": false
+        }
+      ]
+    },
+    "Wake": {
+      "Animations": [
+        {
+          "Animation": "NPC/Common/Evoke_Empty.blockyanim",
+          "Looping": false
+        }
+      ]
+    },
     "Spawn": {
       "Animations": [
         {
@@ -100,14 +128,6 @@
   },
   "Particles": [
     {
-      "SystemId": "Evoke_Corrupeted_Void",
-      "TargetNodeName": "Chest",
-      "Scale": 0.5,
-      "PositionOffset": {
-        "Y": 0
-      }
-    },
-    {
       "SystemId": "Evoke_Spectre_Void_Body",
       "TargetNodeName": "Chest",
       "Scale": 2
@@ -115,21 +135,10 @@
     {
       "SystemId": "Void_Spectre_Hands",
       "TargetNodeName": "Chest",
-      "Scale": 2
-    },
-    {
+      "Scale": 2,
       "PositionOffset": {
-        "Y": 0
-      },
-      "SystemId": "Void_Spectre_Hands",
-      "TargetNodeName": "R-Hand"
-    },
-    {
-      "PositionOffset": {
-        "Y": 0
-      },
-      "SystemId": "Void_Spectre_Hands",
-      "TargetNodeName": "L-Hand"
+        "Z": 0.1
+      }
     }
   ]
 }

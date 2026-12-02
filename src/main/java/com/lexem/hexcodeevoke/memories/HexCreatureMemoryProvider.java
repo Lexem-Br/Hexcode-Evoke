@@ -6,7 +6,7 @@ import com.hypixel.hytale.builtin.adventure.memories.component.PlayerMemories;
 import com.hypixel.hytale.builtin.adventure.memories.memories.Memory;
 import com.hypixel.hytale.builtin.adventure.memories.memories.MemoryProvider;
 import com.hypixel.hytale.builtin.adventure.memories.memories.npc.NPCMemory;
-import com.hypixel.hytale.codec.EmptyExtraInfo;
+import com.hypixel.hytale.codec.ExtraInfo;
 import com.hypixel.hytale.component.AddReason;
 import com.hypixel.hytale.component.Holder;
 import com.hypixel.hytale.component.Ref;
@@ -29,13 +29,14 @@ import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.NotificationUtil;
 import com.hypixel.hytale.server.worldgen.chunk.ChunkGenerator;
 import com.lexem.hexcodeevoke.hexitems.AllowedHexItemsAsset;
-import com.lexem.hexcodeevoke.utils.HexCreatureUnlockUtils;
+import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureUnlockUtils;
 import org.bson.BsonDocument;
 import org.bson.BsonInt64;
 import org.bson.BsonString;
 import org.joml.Vector3d;
 
 import javax.annotation.Nonnull;
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -57,7 +58,7 @@ public class HexCreatureMemoryProvider extends MemoryProvider<NPCMemory> {
         MemoriesPlugin.get().registerMemoryProvider(new HexCreatureMemoryProvider());
     }
 
-    private static boolean isAvailable() {
+    static boolean isAvailable() {
         MemoriesPlugin plugin = MemoriesPlugin.get();
         return plugin != null && plugin.isEnabled();
     }
@@ -68,7 +69,7 @@ public class HexCreatureMemoryProvider extends MemoryProvider<NPCMemory> {
         Set<Memory> memories = new HashSet<>();
         for (AllowedHexItemsAsset.HexItem hexItem : AllowedHexItemsAsset.getAll()) {
             if (AllowedHexItemsAsset.getMainItem(hexItem) != hexItem) continue;
-            memories.add(new NPCMemory(hexItem.entityId, HexCreatureUnlockUtils.getTitleKey(hexItem)));
+            memories.add(new NPCMemory(hexItem.getEntityId(), HexCreatureUnlockUtils.getTitleKey(hexItem)));
         }
 
         Map<String, Set<Memory>> allMemories = new HashMap<>();
@@ -82,25 +83,45 @@ public class HexCreatureMemoryProvider extends MemoryProvider<NPCMemory> {
             @Nonnull AllowedHexItemsAsset.HexItem mainItem,
             @Nonnull Ref<EntityStore> npcRef
     ) {
-        if (!isAvailable()) return;
+        award(store, playerRef, mainItem.getEntityId(), HexCreatureUnlockUtils.getTitleKey(mainItem), npcRef, null);
+    }
+
+    static boolean canAward(
+            @Nonnull Store<EntityStore> store,
+            @Nonnull Ref<EntityStore> playerRef,
+            @Nonnull String memoryId,
+            @Nonnull String titleKey
+    ) {
+        if (!isAvailable()) return false;
 
         PlayerMemories playerMemories = store.getComponent(playerRef, PlayerMemories.getComponentType());
-        if (playerMemories == null || playerMemories.getMemoriesCapacity() <= 0) return;
+        if (playerMemories == null || playerMemories.getMemoriesCapacity() <= 0) return false;
 
+        NPCMemory key = new NPCMemory(memoryId, titleKey);
+        return !MemoriesPlugin.get().hasRecordedMemory(key) && !playerMemories.getRecordedMemories().contains(key);
+    }
+
+    static void award(
+            @Nonnull Store<EntityStore> store,
+            @Nonnull Ref<EntityStore> playerRef,
+            @Nonnull String memoryId,
+            @Nonnull String titleKey,
+            @Nonnull Ref<EntityStore> npcRef,
+            @Nullable String locationKey
+    ) {
+        if (!playerRef.isValid() || !canAward(store, playerRef, memoryId, titleKey)) return;
+
+        PlayerMemories playerMemories = store.getComponent(playerRef, PlayerMemories.getComponentType());
         PlayerRef playerRefComponent = store.getComponent(playerRef, PlayerRef.getComponentType());
-        if (playerRefComponent == null) return;
-
-        String titleKey = HexCreatureUnlockUtils.getTitleKey(mainItem);
-        NPCMemory key = new NPCMemory(mainItem.entityId, titleKey);
-        if (MemoriesPlugin.get().hasRecordedMemory(key) || playerMemories.getRecordedMemories().contains(key)) return;
+        if (playerMemories == null || playerRefComponent == null) return;
 
         World world = store.getExternalData().getWorld();
         TransformComponent playerTransform = store.getComponent(playerRef, TransformComponent.getComponentType());
-        String zoneNameKey = playerTransform != null
-                ? findZoneNameKey(world, playerTransform.getPosition())
+        String zoneNameKey = locationKey != null ? locationKey
+                : playerTransform != null ? findZoneNameKey(world, playerTransform.getPosition())
                 : NPCMemory.ZONE_NAME_UNKNOWN;
 
-        NPCMemory memory = createMemory(mainItem.entityId, titleKey, zoneNameKey);
+        NPCMemory memory = createMemory(memoryId, titleKey, zoneNameKey);
         if (!playerMemories.recordMemory(memory)) {
             NotificationUtil.sendNotification(
                     playerRefComponent.getPacketHandler(),
@@ -132,7 +153,7 @@ public class HexCreatureMemoryProvider extends MemoryProvider<NPCMemory> {
         document.put("TranslationKey", new BsonString(titleKey));
         document.put("CapturedTimestamp", new BsonInt64(System.currentTimeMillis()));
         document.put("FoundLocationNameKey", new BsonString(zoneNameKey));
-        return NPCMemory.CODEC.decode(document, EmptyExtraInfo.EMPTY);
+        return NPCMemory.CODEC.decode(document, ExtraInfo.THREAD_LOCAL.get());
     }
 
     @Nonnull

@@ -1,0 +1,5 @@
+{
+  "$Comment": "Marks the Void Golem right shoulder flame as destroyed by a deflected Wisp Torch fireball. The golem role reads it with a Self sensor: the flame goes out and that shoulder stops summoning Wisp Torches.",
+  "Infinite": true,
+  "OverlapBehavior": "Ignore"
+}

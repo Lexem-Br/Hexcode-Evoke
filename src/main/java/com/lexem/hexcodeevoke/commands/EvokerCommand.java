@@ -5,10 +5,7 @@ import com.hypixel.hytale.server.core.command.system.basecommands.AbstractComman
 public class EvokerCommand extends AbstractCommandCollection {
 
     public EvokerCommand() {
-        super("evoker", "Evoker stats");
-        addSubCommand(new TargetPositionCommand());
-        addSubCommand(new HexcreaturesListCommand());
-        addSubCommand(new HexCreatureCommand());
-        addSubCommand(new LifeEssenceCommand());
+        super("evoker", "Evoker tools");
+        addSubCommand(new EvokerDebugCommand());
     }
 }

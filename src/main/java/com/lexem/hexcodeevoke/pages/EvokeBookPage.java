@@ -20,18 +20,20 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.Universe;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
-import com.hypixel.hytale.server.npc.role.Role;
-import com.hypixel.hytale.server.npc.role.support.DisplayNameSupport;
 import com.lexem.hexcodeevoke.components.EvokerComponent;
 import com.lexem.hexcodeevoke.components.HexCreatureComponent;
+import com.lexem.hexcodeevoke.components.HexCreatureEntry;
 import com.lexem.hexcodeevoke.hexitems.AllowedHexItemsAsset;
 import com.lexem.hexcodeevoke.resources.HexCreatureRegistry;
-import com.lexem.hexcodeevoke.utils.HexCreatureDespawner;
-import com.lexem.hexcodeevoke.utils.HexCreatureUnlockUtils;
-import com.lexem.hexcodeevoke.utils.LifeEssenceUtils;
-import com.lexem.hexcodeevoke.utils.UnloadedHexCreatureDespawner;
-import com.lexem.hexcodeevoke.utils.WandIndicatorUtils;
+import com.lexem.hexcodeevoke.utils.common.UuidUtils;
+import com.lexem.hexcodeevoke.utils.essence.LifeEssenceUtils;
+import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureDespawner;
+import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureEntrySync;
+import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureNames;
+import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureUnlockUtils;
+import com.lexem.hexcodeevoke.utils.hexcreature.UnloadedHexCreatureDespawner;
+import com.lexem.hexcodeevoke.utils.voidarena.VoidCreatures;
+import com.lexem.hexcodeevoke.utils.wand.WandIndicatorUtils;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -41,19 +43,20 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
     private static final String DEFAULT_ICON = "Hex_Mannequin_Block";
     private static final String TEXT_PAGE_FILE = "Pages/EvokeBookTextPage.ui";
     private static final String CREATURE_PAGE_FILE = "Pages/EvokeBookCreaturePage.ui";
+    private static final String VOID_CREATURE_PAGE_FILE = "Pages/EvokeBookVoidCreaturePage.ui";
     private static final String VARIANT_ICON_FILE = "Pages/EvokeBookVariantIcon.ui";
-    private static final String EQUIPMENT_ENTRY_FILE = "Pages/EvokeBookEquipmentEntry.ui";
     private static final String SUMMARY_PAGE_FILE = "Pages/EvokeBookSummaryPage.ui";
     private static final String SUMMARY_ENTRY_FILE = "Pages/EvokeBookSummaryEntry.ui";
     private static final int SUMMARY_ENTRIES_PER_PAGE = 14;
     private static final String LOCKED_TEXT = "????";
     private static final int CARDS_PER_PAGE = 6;
     private static final String[] LIST_CONTAINERS = {"#ItemList", "#ItemListRight"};
-    private static final String[] GUIDE_PAGES = {"introduction", "evoking", "life_essence", "essence_tray", "wands", "behaviour", "managing", "reverting", "tips"};
+    private static final String[] GUIDE_PAGES = {"introduction", "evoking", "unlocking", "life_essence", "essence_tray", "wands", "behaviour", "managing", "reverting", "tips"};
     private boolean isEditModeEnabled = false;
     private Category category = Category.LIST;
     private int guideSpread = 0;
     private int creaturesSpread = 0;
+    private int voidCreaturesSpread = 0;
     private int listSpread = 0;
     private final String pageNameFile;
     private final String cardNameFile;
@@ -62,7 +65,8 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
     private enum Category {
         LIST("#ListTab", "evoke.book.tabs.list"),
         GUIDE("#GuideTab", "evoke.book.tabs.guide"),
-        CREATURES("#CreaturesTab", "evoke.book.tabs.creatures");
+        CREATURES("#CreaturesTab", "evoke.book.tabs.creatures"),
+        VOID_CREATURES("#VoidCreaturesTab", "evoke.book.tabs.void_creatures");
 
         private final String tabSelector;
         private final String translationKey;
@@ -174,7 +178,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
     }
 
     private static boolean isLoadedInAnyWorld(@Nonnull String uuid) {
-        UUID npcUUID = LifeEssenceUtils.parseUUID(uuid);
+        UUID npcUUID = UuidUtils.parse(uuid);
         if (npcUUID == null) return false;
 
         for (World world : Universe.get().getWorlds().values()) {
@@ -215,7 +219,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         String hexCount = createHexCount(ref, store);
         commandBuilder.set("#HexCount.Text", hexCount);
 
-        HexCreatureComponent[] listHexCreatures = new HexCreatureComponent[0];
+        List<HexCreatureEntry> listHexCreatures = List.of();
         EvokerComponent evoker = store.getComponent(ref, EvokerComponent.getComponentType());
         if (evoker != null) {
             listHexCreatures = evoker.getListHexCreatures();
@@ -227,16 +231,12 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
 
     private void buildPages(@Nullable EvokerComponent evoker, @Nonnull UICommandBuilder commandBuilder, @Nonnull UIEventBuilder eventBuilder) {
         List<CreatureEntry> creatures = category == Category.CREATURES ? getCreatureEntries() : List.of();
-        int entryCount = category == Category.CREATURES ? creatures.size() : GUIDE_PAGES.length;
+        int entryCount = getEntryCount(creatures);
         int summaryPages = Math.max(1, (entryCount + SUMMARY_ENTRIES_PER_PAGE - 1) / SUMMARY_ENTRIES_PER_PAGE);
         int pageCount = summaryPages + entryCount;
         int lastSpread = Math.max(0, (pageCount - 1) / 2);
-        int spread = Math.min(category == Category.CREATURES ? creaturesSpread : guideSpread, lastSpread);
-        if (category == Category.CREATURES) {
-            creaturesSpread = spread;
-        } else {
-            guideSpread = spread;
-        }
+        int spread = Math.min(getSpread(), lastSpread);
+        setSpread(spread);
 
         int firstPage = spread * 2;
         String[] containers = {"#LeftPage", "#RightPage"};
@@ -255,6 +255,9 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
                 } else {
                     createLockedCreaturePage(commandBuilder, containers[i], entry);
                 }
+            } else if (category == Category.VOID_CREATURES) {
+                VoidCreatures.VoidCreature creature = VoidCreatures.getAll().get(page - summaryPages);
+                createVoidCreaturePage(commandBuilder, containers[i], creature, evoker != null && evoker.isVoidCreatureDiscovered(creature.id()));
             } else {
                 createGuidePage(commandBuilder, containers[i], GUIDE_PAGES[page - summaryPages]);
             }
@@ -264,6 +267,33 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         commandBuilder.set("#NextPageButton.Visible", spread < lastSpread);
         commandBuilder.set("#LeftPageNumber.Text", firstPage < pageCount ? String.valueOf(firstPage + 1) : "");
         commandBuilder.set("#RightPageNumber.Text", firstPage + 1 < pageCount ? String.valueOf(firstPage + 2) : "");
+    }
+
+    private int getEntryCount(@Nonnull List<CreatureEntry> creatures) {
+        return switch (category) {
+            case CREATURES -> creatures.size();
+            case VOID_CREATURES -> VoidCreatures.getAll().size();
+            default -> GUIDE_PAGES.length;
+        };
+    }
+
+    private int getSpread() {
+        return switch (category) {
+            case GUIDE -> guideSpread;
+            case CREATURES -> creaturesSpread;
+            case VOID_CREATURES -> voidCreaturesSpread;
+            case LIST -> listSpread;
+        };
+    }
+
+    private void setSpread(int spread) {
+        int value = Math.max(0, spread);
+        switch (category) {
+            case GUIDE -> guideSpread = value;
+            case CREATURES -> creaturesSpread = value;
+            case VOID_CREATURES -> voidCreaturesSpread = value;
+            case LIST -> listSpread = value;
+        }
     }
 
     private void createSummaryPage(
@@ -279,7 +309,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         commandBuilder.append(container, SUMMARY_PAGE_FILE);
         commandBuilder.set(selector + " #SummaryTitle.Text", Message.translation("evoke.book.summary.title"));
 
-        int entryCount = category == Category.CREATURES ? creatures.size() : GUIDE_PAGES.length;
+        int entryCount = getEntryCount(creatures);
         int firstEntry = summaryPage * SUMMARY_ENTRIES_PER_PAGE;
         int lastEntry = Math.min(entryCount, firstEntry + SUMMARY_ENTRIES_PER_PAGE);
         for (int entry = firstEntry; entry < lastEntry; entry++) {
@@ -293,9 +323,16 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
                 } else {
                     commandBuilder.set(rowSelector + " #EntryButton.Text", LOCKED_TEXT);
                 }
-                commandBuilder.set(rowSelector + " #EntryIcon.ItemId", getItemIcon(hexItem.blockId));
+                commandBuilder.set(rowSelector + " #EntryIcon.ItemId", getItemIcon(hexItem.getBlockId()));
                 commandBuilder.set(rowSelector + " #EntryIcon.Visible", true);
                 commandBuilder.set(rowSelector + " #EntryIconSpacer.Visible", true);
+            } else if (category == Category.VOID_CREATURES) {
+                VoidCreatures.VoidCreature creature = VoidCreatures.getAll().get(entry);
+                if (evoker != null && evoker.isVoidCreatureDiscovered(creature.id())) {
+                    commandBuilder.set(rowSelector + " #EntryButton.Text", Message.translation(creature.nameKey()));
+                } else {
+                    commandBuilder.set(rowSelector + " #EntryButton.Text", LOCKED_TEXT);
+                }
             } else {
                 commandBuilder.set(rowSelector + " #EntryButton.Text", Message.translation("evoke.book.guide." + GUIDE_PAGES[entry] + ".title"));
             }
@@ -325,11 +362,11 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         commandBuilder.append(container, CREATURE_PAGE_FILE);
 
         commandBuilder.set(selector + " #CreatureName.Text", HexCreatureUnlockUtils.getName(hexItem));
-        commandBuilder.set(selector + " #OriginIcon.ItemId", getItemIcon(hexItem.blockId));
-        commandBuilder.set(selector + " #OriginItem.TextSpans", Message.translation("evoke.book.creatures.origin").param("item", getItemName(hexItem.blockId)));
+        commandBuilder.set(selector + " #OriginIcon.ItemId", getItemIcon(hexItem.getBlockId()));
+        commandBuilder.set(selector + " #OriginItem.TextSpans", Message.translation("evoke.book.creatures.origin").param("item", getItemName(hexItem.getBlockId())));
 
-        if (hexItem.essenceCost > 0) {
-            commandBuilder.set(selector + " #EssenceCost.Text", Message.translation("evoke.book.creatures.cost").param("cost", hexItem.essenceCost));
+        if (hexItem.getEssenceCost() > 0) {
+            commandBuilder.set(selector + " #EssenceCost.Text", Message.translation("evoke.book.creatures.cost").param("cost", hexItem.getEssenceCost()));
         } else {
             commandBuilder.set(selector + " #EssenceCost.Text", Message.translation("evoke.book.creatures.no_cost"));
             commandBuilder.set(selector + " #EssenceIcon.Visible", false);
@@ -352,14 +389,14 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
             variants.addAll(entry.variants());
             for (int i = 0; i < variants.size(); i++) {
                 commandBuilder.append(selector + " #VariantIcons", VARIANT_ICON_FILE);
-                commandBuilder.set(selector + " #VariantIcons[" + i + "] #VariantIcon.ItemId", getItemIcon(variants.get(i).blockId));
+                commandBuilder.set(selector + " #VariantIcons[" + i + "] #VariantIcon.ItemId", getItemIcon(variants.get(i).getBlockId()));
             }
         }
 
         commandBuilder.set(selector + " #DescriptionTitle.Text", Message.translation("evoke.book.creatures.characteristics"));
-        String descriptionKey = hexItem.bookDescription == null || hexItem.bookDescription.isEmpty()
+        String descriptionKey = hexItem.getBookDescription() == null || hexItem.getBookDescription().isEmpty()
                 ? "evoke.book.creatures.no_description"
-                : hexItem.bookDescription;
+                : hexItem.getBookDescription();
         commandBuilder.set(selector + " #Description.Text", Message.translation(descriptionKey));
     }
 
@@ -369,20 +406,47 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         commandBuilder.append(container, CREATURE_PAGE_FILE);
 
         commandBuilder.set(selector + " #CreatureName.Text", LOCKED_TEXT);
-        commandBuilder.set(selector + " #OriginIcon.ItemId", getItemIcon(hexItem.blockId));
-        commandBuilder.set(selector + " #OriginItem.TextSpans", Message.translation("evoke.book.creatures.origin").param("item", getItemName(hexItem.blockId)));
+        commandBuilder.set(selector + " #OriginIcon.ItemId", getItemIcon(hexItem.getBlockId()));
+        commandBuilder.set(selector + " #OriginItem.TextSpans", Message.translation("evoke.book.creatures.origin").param("item", getItemName(hexItem.getBlockId())));
 
-        commandBuilder.set(selector + " #EssenceCost.Text", Message.translation("evoke.book.creatures.cost").param("cost", LOCKED_TEXT));
+        commandBuilder.set(selector + " #EssenceCost.Text", "");
         commandBuilder.set(selector + " #EssenceIcon.Visible", false);
-        commandBuilder.set(selector + " #EssenceDrain.Text", Message.translation("evoke.book.creatures.locked_drain"));
+        commandBuilder.set(selector + " #EssenceDrain.Visible", false);
 
-        commandBuilder.set(selector + " #VariantsSection.Visible", true);
-        commandBuilder.set(selector + " #VariantsTitle.Text", Message.translation("evoke.book.creatures.variants"));
-        commandBuilder.append(selector + " #VariantIcons", EQUIPMENT_ENTRY_FILE);
-        commandBuilder.set(selector + " #VariantIcons[0].Text", LOCKED_TEXT);
+        commandBuilder.set(selector + " #DescriptionTitle.Text", Message.translation("evoke.book.creatures.location"));
+        commandBuilder.set(selector + " #Description.Text", HexCreatureUnlockUtils.getLocation(hexItem));
+    }
 
+    private static void createVoidCreaturePage(
+            @Nonnull UICommandBuilder commandBuilder,
+            @Nonnull String container,
+            @Nonnull VoidCreatures.VoidCreature creature,
+            boolean discovered
+    ) {
+        String selector = container + "[0]";
+        commandBuilder.append(container, VOID_CREATURE_PAGE_FILE);
+
+        if (!discovered) {
+            commandBuilder.set(selector + " #CreatureName.Text", LOCKED_TEXT);
+            commandBuilder.set(selector + " #CreatureImage.AssetPath", creature.silhouettePath());
+            commandBuilder.set(selector + " #DescriptionTitle.Text", Message.translation("evoke.book.creatures.location"));
+            commandBuilder.set(selector + " #Description.Text", Message.translation("evoke.book.void_creatures.locked"));
+            commandBuilder.set(selector + " #AttacksSection.Visible", false);
+            return;
+        }
+
+        commandBuilder.set(selector + " #CreatureName.Text", Message.translation(creature.nameKey()));
+        commandBuilder.set(selector + " #CreatureImage.AssetPath", creature.imagePath());
         commandBuilder.set(selector + " #DescriptionTitle.Text", Message.translation("evoke.book.creatures.characteristics"));
-        commandBuilder.set(selector + " #Description.Text", LOCKED_TEXT);
+        commandBuilder.set(selector + " #Description.Text", Message.translation(creature.textKey("description")));
+        commandBuilder.set(selector + " #AttacksTitle.Text", Message.translation("evoke.book.void_creatures.attacks"));
+        commandBuilder.set(selector + " #Attacks.Text", Message.translation(creature.textKey("attacks")));
+
+        if (creature.hasWeakness()) {
+            commandBuilder.set(selector + " #WeaknessSection.Visible", true);
+            commandBuilder.set(selector + " #WeaknessTitle.Text", Message.translation("evoke.book.void_creatures.weakness"));
+            commandBuilder.set(selector + " #Weakness.Text", Message.translation(creature.textKey("weakness")));
+        }
     }
 
     @Nonnull
@@ -391,21 +455,23 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         Map<String, CreatureEntry> entries = new LinkedHashMap<>();
         for (AllowedHexItemsAsset.HexItem hexItem : hexItems) {
             if (AllowedHexItemsAsset.isVariant(hexItem)) continue;
-            entries.putIfAbsent(hexItem.entityId, new CreatureEntry(hexItem, new ArrayList<>()));
+            entries.putIfAbsent(hexItem.getEntityId(), new CreatureEntry(hexItem, new ArrayList<>()));
         }
 
         for (AllowedHexItemsAsset.HexItem hexItem : hexItems) {
             if (!AllowedHexItemsAsset.isVariant(hexItem)) continue;
 
-            CreatureEntry main = entries.get(hexItem.variantOf);
+            CreatureEntry main = entries.get(hexItem.getVariantOf());
             if (main != null) {
                 main.variants().add(hexItem);
             } else {
-                entries.putIfAbsent(hexItem.entityId, new CreatureEntry(hexItem, new ArrayList<>()));
+                entries.putIfAbsent(hexItem.getEntityId(), new CreatureEntry(hexItem, new ArrayList<>()));
             }
         }
 
-        return new ArrayList<>(entries.values());
+        List<CreatureEntry> sorted = new ArrayList<>(entries.values());
+        sorted.sort(Comparator.comparing(entry -> !AllowedHexItemsAsset.isEvokeHexCreature(entry.hexItem().getEntityId())));
+        return sorted;
     }
 
     @Nonnull
@@ -425,21 +491,20 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
     ) {
         EvokerComponent evoker = store.getComponent(ref, EvokerComponent.getComponentType());
         if (evoker == null) {
-            return "0/1";
+            return "0/" + new EvokerComponent().getMaxHexCreatures();
         } else {
-            String[] hexCreaturesUUIDs = evoker.getHexCreatureUUIDs();
-            return hexCreaturesUUIDs.length + "/" + evoker.getMaxHexCreatures();
+            return evoker.getHexCreatureCount() + "/" + evoker.getMaxHexCreatures();
         }
     }
 
     private void createHCCards(
             @Nonnull UICommandBuilder commandBuilder,
             @Nonnull UIEventBuilder eventBuilder,
-            HexCreatureComponent[] hexCreatures,
+            List<HexCreatureEntry> hexCreatures,
             @Nonnull Store<EntityStore> store
     ) {
-        List<HexCreatureComponent> visible = new ArrayList<>();
-        for (HexCreatureComponent hexCreature : hexCreatures) {
+        List<HexCreatureEntry> visible = new ArrayList<>();
+        for (HexCreatureEntry hexCreature : hexCreatures) {
             if (!hexCreature.isMarkedToDespawn()) visible.add(hexCreature);
         }
 
@@ -459,15 +524,15 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         }
 
         for (int i = firstPage * CARDS_PER_PAGE; i < Math.min(visible.size(), (firstPage + 2) * CARDS_PER_PAGE); i++) {
-            HexCreatureComponent hexCreature = visible.get(i);
+            HexCreatureEntry hexCreature = visible.get(i);
             int pageOffset = i - firstPage * CARDS_PER_PAGE;
             String container = LIST_CONTAINERS[pageOffset / CARDS_PER_PAGE];
             String selector = container + "[" + (pageOffset % CARDS_PER_PAGE) + "]";
             commandBuilder.append(container, ("Pages/" + cardNameFile + ".ui"));
 
             commandBuilder.set(selector + " #HCIcon.ItemId", getBlockId(hexCreature));
-            commandBuilder.set(selector + " #HCName.Text", hexCreature.getName());
-            commandBuilder.set(selector + " #NameInput.Value", hexCreature.getName());
+            commandBuilder.set(selector + " #HCName.Text", HexCreatureNames.display(hexCreature));
+            commandBuilder.set(selector + " #NameInput.Value", HexCreatureNames.text(hexCreature, this.playerRef.getLanguage()));
             commandBuilder.set(selector + " #ShowName.Value", hexCreature.getShowName());
             setCardLifeEssence(commandBuilder, selector, hexCreature, store);
 
@@ -507,14 +572,15 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
     private static void setCardLifeEssence(
             @Nonnull UICommandBuilder commandBuilder,
             @Nonnull String selector,
-            @Nonnull HexCreatureComponent hexCreature,
+            @Nonnull HexCreatureEntry hexCreature,
             @Nonnull Store<EntityStore> store
     ) {
-        AllowedHexItemsAsset.HexItem hexItem = LifeEssenceUtils.getHexItem(hexCreature);
+        AllowedHexItemsAsset.HexItem hexItem = LifeEssenceUtils.getHexItem(hexCreature.getTypeId(), hexCreature.getBlockName());
         float capacity = LifeEssenceUtils.getCapacity(hexItem);
         if (capacity <= 0) return;
 
-        float stored = LifeEssenceUtils.getStored(getLoadedHexCreature(hexCreature, store), hexItem);
+        HexCreatureComponent loaded = getLoadedHexCreature(hexCreature, store);
+        float stored = loaded != null ? LifeEssenceUtils.getStored(loaded, hexItem) : hexCreature.getStoredLifeEssence(capacity);
         float drainPerMinute = LifeEssenceUtils.getDrainPerMinute(hexItem);
         Message text = Message.translation(drainPerMinute > 0 ? "evoke.book.list.essence_time" : "evoke.book.list.essence")
                 .param("stored", LifeEssenceUtils.formatAmount(stored))
@@ -525,12 +591,16 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         commandBuilder.set(selector + " #HCEssence.Text", text);
     }
 
-    @Nonnull
-    private static HexCreatureComponent getLoadedHexCreature(@Nonnull HexCreatureComponent hexCreature, @Nonnull Store<EntityStore> store) {
-        UUID npcUUID = LifeEssenceUtils.parseUUID(hexCreature.getUUID());
-        Ref<EntityStore> npcRef = npcUUID != null ? store.getExternalData().getRefFromUUID(npcUUID) : null;
-        HexCreatureComponent loaded = npcRef != null && npcRef.isValid() ? store.getComponent(npcRef, HexCreatureComponent.getComponentType()) : null;
-        return loaded != null ? loaded : hexCreature;
+    @Nullable
+    private static HexCreatureComponent getLoadedHexCreature(@Nonnull HexCreatureEntry hexCreature, @Nonnull Store<EntityStore> store) {
+        Ref<EntityStore> npcRef = UuidUtils.getRef(store, hexCreature.getUUID());
+        HexCreatureComponent loaded = npcRef != null ? store.getComponent(npcRef, HexCreatureComponent.getComponentType()) : null;
+        return loaded;
+    }
+
+    private static void applyToLoadedHexCreature(@Nonnull HexCreatureEntry hexCreature, @Nonnull Store<EntityStore> store, @Nullable String language) {
+        Ref<EntityStore> npcRef = UuidUtils.getRef(store, hexCreature.getUUID());
+        if (npcRef != null) HexCreatureEntrySync.applyToLoaded(hexCreature, npcRef, store, language);
     }
 
     @Override
@@ -548,63 +618,38 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
                     nameHCMap.put(data.uuid, data.hexCreatureName);
                     break;
                 case "Save":
-                    for (Map.Entry<String, String> entry : nameHCMap.entrySet()) {
-                        EvokerComponent evoker = store.getComponent(ref, EvokerComponent.getComponentType());
-                        if (evoker == null) break;
+                    EvokerComponent renamingEvoker = store.getComponent(ref, EvokerComponent.getComponentType());
+                    if (renamingEvoker != null) {
+                        String language = this.playerRef.getLanguage();
+                        for (Map.Entry<String, String> entry : nameHCMap.entrySet()) {
+                            HexCreatureEntry hexCreature = renamingEvoker.getHexCreatureByUUID(entry.getKey());
+                            if (hexCreature == null) continue;
 
-                        HexCreatureComponent hexCreature = evoker.getHexCreatureByUUID(entry.getKey());
-                        hexCreature.setName(entry.getValue());
-
-                        Ref<EntityStore> npcESRef = store.getExternalData().getRefFromUUID(UUID.fromString(entry.getKey()));
-                        if (npcESRef == null) break;
-
-                        if (hexCreature.getShowName()) {
-                            DisplayNameSupport displayNameSupport = store.getComponent(npcESRef, DisplayNameSupport.getComponentType());
-                            if (displayNameSupport == null) break;
-
-                            displayNameSupport.nominateDisplayName(entry.getValue());
+                            HexCreatureNames.rename(hexCreature, entry.getValue(), language);
+                            applyToLoadedHexCreature(hexCreature, store, language);
                         }
                     }
                     this.isEditModeEnabled = !isEditModeEnabled;
                     refreshPage(ref, store);
                     break;
                 case "ShowName":
-                    if (!data.uuid.isEmpty()) {
-                        Ref<EntityStore> npcESRef = store.getExternalData().getRefFromUUID(UUID.fromString(data.uuid));
-                        if (npcESRef == null) break;
-
-                        NPCEntity npcEntity = store.getComponent(npcESRef, Objects.requireNonNull(NPCEntity.getComponentType()));
-                        if (npcEntity == null) break;
-
-                        Role role = npcEntity.getRole();
-                        if (role == null) break;
-
-                        DisplayNameSupport displayNameSupport = store.getComponent(npcESRef, DisplayNameSupport.getComponentType());
-                        if (displayNameSupport == null) break;
-
+                    if (data.uuid != null && !data.uuid.isEmpty()) {
                         EvokerComponent evoker = store.getComponent(ref, EvokerComponent.getComponentType());
-                        if (evoker == null) break;
+                        HexCreatureEntry hexCreature = evoker != null ? evoker.getHexCreatureByUUID(data.uuid) : null;
+                        if (hexCreature == null) break;
 
-                        HexCreatureComponent hexCreature = evoker.getHexCreatureByUUID(data.uuid);
                         hexCreature.setShowName(!hexCreature.getShowName());
-
-                        if (hexCreature.getShowName()){
-                            displayNameSupport.nominateDisplayName(hexCreature.getName());
-                        } else {
-                            displayNameSupport.nominateDisplayName("");
-                        }
+                        applyToLoadedHexCreature(hexCreature, store, this.playerRef.getLanguage());
                     }
                     refreshPage(ref, store);
                     break;
                 case "Despawn":
                     if (data.uuid != null) {
-                        UUID npcUUID = UUID.fromString(data.uuid);
-
                         EvokerComponent evoker = store.getComponent(ref, EvokerComponent.getComponentType());
                         if (evoker == null) break;
 
-                        Ref<EntityStore> npcRef = store.getExternalData().getRefFromUUID(npcUUID);
-                        if (npcRef != null && npcRef.isValid()) {
+                        Ref<EntityStore> npcRef = UuidUtils.getRef(store, data.uuid);
+                        if (npcRef != null) {
                             HexCreatureDespawner.despawnByOwner(store, npcRef, store);
                         } else {
                             UnloadedHexCreatureDespawner.despawn(data.uuid);
@@ -627,13 +672,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
                         } catch (IllegalArgumentException e) {
                             break;
                         }
-                        if (category == Category.GUIDE) {
-                            guideSpread = 0;
-                        } else if (category == Category.CREATURES) {
-                            creaturesSpread = 0;
-                        } else {
-                            listSpread = 0;
-                        }
+                        setSpread(0);
                         refreshPage(ref, store);
                     }
                     break;
@@ -644,23 +683,13 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
                     } catch (NumberFormatException e) {
                         break;
                     }
-                    if (category == Category.GUIDE) {
-                        guideSpread = Math.max(0, targetPage / 2);
-                    } else if (category == Category.CREATURES) {
-                        creaturesSpread = Math.max(0, targetPage / 2);
-                    }
+                    if (category != Category.LIST) setSpread(targetPage / 2);
                     refreshPage(ref, store);
                     break;
                 case "PrevPage":
                 case "NextPage":
                     int step = data.action.equals("NextPage") ? 1 : -1;
-                    if (category == Category.GUIDE) {
-                        guideSpread = Math.max(0, guideSpread + step);
-                    } else if (category == Category.CREATURES) {
-                        creaturesSpread = Math.max(0, creaturesSpread + step);
-                    } else {
-                        listSpread = Math.max(0, listSpread + step);
-                    }
+                    setSpread(getSpread() + step);
                     refreshPage(ref, store);
                     break;
                 default:
@@ -680,7 +709,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         sendUpdate(commandBuilder, eventBuilder, false);
     }
 
-    private String getBlockId(HexCreatureComponent hexCreature) {
+    private String getBlockId(HexCreatureEntry hexCreature) {
         String blockId = hexCreature.getBlockName();
         if (AllowedHexItemsAsset.getByBlockId(blockId) == null) {
             return DEFAULT_ICON;

@@ -10,6 +10,7 @@
   "Texture": "Items/Weapons/EvokeWand/Iron/Texture.png",
   "Icon": "Icons/ItemsGenerated/Iron_Evoke_Wand.png",
   "Recipe": {
+    "KnowledgeRequired": true,
     "TimeSeconds": 1,
     "Input": [
       {
@@ -42,7 +43,7 @@
     "Evoke_Wand_Target_Selection_Var": {
       "Interactions": [
         {
-          "Type": "EvokeTargetSelection",
+          "Type": "Evoke:TargetSelection",
           "MaxDistance": 30,
           "Next": "Evoke_Wand_Selection_Generic",
           "Failed": "Evoke_Interact_Fail"
@@ -52,7 +53,7 @@
     "Evoke_Wand_Selection_Var": {
       "Interactions": [
         {
-          "Type": "EvokeHCSelection",
+          "Type": "Evoke:HCSelection",
           "MaxSelection": 6,
           "MaxDistance": 30,
           "Next": "Evoke_Wand_Selection_Generic",
@@ -63,7 +64,7 @@
     "Evoke_Wand_Selection_All_Var": {
       "Interactions": [
         {
-          "Type": "EvokeHCSelection",
+          "Type": "Evoke:HCSelection",
           "All": true,
           "MaxSelection": 6,
           "MaxDistance": 30,
@@ -75,7 +76,7 @@
     "Evoke_Wand_Deselection_All_Var": {
       "Interactions": [
         {
-          "Type": "EvokeHCSelection",
+          "Type": "Evoke:HCSelection",
           "All": true,
           "Reverse": true,
           "MaxDistance": 30,
@@ -87,7 +88,7 @@
     "Evoke_Wand_Follow_Var": {
       "Interactions": [
         {
-          "Type": "EvokeFollow",
+          "Type": "Evoke:Follow",
           "MaxDistance": 30,
           "Next": "Evoke_Wand_Follow_Generic",
           "Failed": "Evoke_Interact_Fail"

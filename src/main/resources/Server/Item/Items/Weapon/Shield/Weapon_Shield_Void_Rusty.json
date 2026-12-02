@@ -1,24 +1,37 @@
 {
-  "Parent": "Template_Weapon_Shield",
+  "Parent": "Weapon_Shield_Rusty",
   "TranslationProperties": {
-    "Name": "server.items.Weapon_Shield_Rusty.name"
+    "Name": "evoke.items.Weapon_Shield_Void_Rusty.name"
   },
+  "Quality": "Uncommon",
   "Texture": "Items/Weapons/Shield/Void_Rusty_Texture.png",
-  "Model": "Items/Weapons/Shield/Rusty.blockymodel",
-  "Icon": "Icons/ItemsGenerated/Weapon_Shield_Rusty.png",
-  "Quality": "Common",
-  "ItemLevel": 15,
-  "InteractionVars": {
-    "Guard_Wield": {
-      "Interactions": [
-        {
-          "Parent": "Weapon_Shield_Secondary_Guard_Wield",
-          "StaminaCost": {
-            "Value": 13.22,
-            "CostType": "Damage"
-          }
-        }
-      ]
-    }
+  "Icon": "Icons/ItemsGenerated/Weapon_Shield_Void_Rusty.png",
+  "Recipe": {
+    "KnowledgeRequired": true,
+    "TimeSeconds": 2,
+    "Input": [
+      {
+        "ItemId": "Ingredient_Bar_Iron",
+        "Quantity": 4
+      },
+      {
+        "ItemId": "Ingredient_Leather_Light",
+        "Quantity": 3
+      },
+      {
+        "ItemId": "Ingredient_Void_Essence",
+        "Quantity": 4
+      }
+    ],
+    "OutputQuantity": 1,
+    "BenchRequirement": [
+      {
+        "Id": "Arcanebench",
+        "Type": "Crafting",
+        "Categories": [
+          "Arcane_Hexcode_Evoke"
+        ]
+      }
+    ]
   }
 }
