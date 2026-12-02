@@ -1,5 +1,5 @@
 {
-  "$Comment": "Void Rift event arena reward chest loot for a clear between the Excellent and Normal times. Which list applies and the time limits are set in Server/Evoke/VoidArenaRewards/Void_Arena_Event_Rewards.json.",
+  "$Comment": "Void Rift event arena reward chest loot for a clear between the Excellent and Normal times.",
   "Container": {
     "Type": "Multiple",
     "Containers": [

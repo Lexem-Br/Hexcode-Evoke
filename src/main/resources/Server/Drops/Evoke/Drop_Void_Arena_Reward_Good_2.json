@@ -1,12 +1,12 @@
 {
-  "$Comment": "Void Arena 2 reward chest loot for a clear between the Excellent and Normal times. Which list applies and the time limits are set in Server/Evoke/VoidArenaRewards/Evoke_Void_Arena_Rewards_2.json.",
+  "$Comment": "Void Arena 2 reward chest loot for a clear between the Excellent and Normal times.",
   "Container": {
     "Type": "Multiple",
     "Containers": [
       {
         "Type": "Single",
         "Item": {
-          "ItemId": "Hex_Creature_Page_2",
+          "ItemId": "Evoke_Book_Chapter_2",
           "QuantityMin": 1,
           "QuantityMax": 1
         }

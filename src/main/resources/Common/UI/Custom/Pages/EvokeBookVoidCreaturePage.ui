@@ -1,0 +1,87 @@
+$C = "../Common.ui";
+
+@SectionLabelStyle = LabelStyle(
+    FontSize: 15,
+    TextColor: #1b2a44,
+    RenderBold: true,
+    VerticalAlignment: Center
+);
+
+@SectionTextStyle = LabelStyle(
+    FontSize: 14,
+    TextColor: #222222,
+    Wrap: true
+);
+
+Group {
+    FlexWeight: 1;
+    LayoutMode: Top;
+
+    Label #CreatureName {
+        Text: "";
+        Anchor: (Height: 30);
+        Style: (FontSize: 20, TextColor: #000000, RenderBold: true, HorizontalAlignment: Center, VerticalAlignment: Center);
+    }
+
+    Group {
+        Anchor: (Height: 132);
+        LayoutMode: Center;
+
+        AssetImage #CreatureImage {
+            Anchor: (Width: 128, Height: 128);
+        }
+    }
+
+    Group { Anchor: (Height: 6); }
+
+    Group {
+        FlexWeight: 1;
+        LayoutMode: TopScrolling;
+        ScrollbarStyle: $C.@DefaultScrollbarStyle;
+        Padding: (Right: 8);
+
+        Label #DescriptionTitle {
+            Text: "";
+            Anchor: (Height: 22);
+            Style: @SectionLabelStyle;
+        }
+
+        Label #Description {
+            Text: "";
+            Style: @SectionTextStyle;
+        }
+
+        Group #AttacksSection {
+            LayoutMode: Top;
+            Padding: (Top: 8);
+
+            Label #AttacksTitle {
+                Text: "";
+                Anchor: (Height: 22);
+                Style: @SectionLabelStyle;
+            }
+
+            Label #Attacks {
+                Text: "";
+                Style: @SectionTextStyle;
+            }
+        }
+
+        Group #WeaknessSection {
+            LayoutMode: Top;
+            Visible: false;
+            Padding: (Top: 8);
+
+            Label #WeaknessTitle {
+                Text: "";
+                Anchor: (Height: 22);
+                Style: @SectionLabelStyle;
+            }
+
+            Label #Weakness {
+                Text: "";
+                Style: @SectionTextStyle;
+            }
+        }
+    }
+}

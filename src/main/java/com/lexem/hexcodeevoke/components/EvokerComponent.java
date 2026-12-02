@@ -33,6 +33,7 @@ public class EvokerComponent implements Component<EntityStore> {
     private final Map<String, WorldBook> worldBooks = new LinkedHashMap<>();
     private WorldBook legacyBook;
     private final Set<String> unlockedHexCreatures = new LinkedHashSet<>();
+    private final Set<String> discoveredVoidCreatures = new LinkedHashSet<>();
 
     private static ComponentType<EntityStore, EvokerComponent> TYPE;
 
@@ -80,6 +81,11 @@ public class EvokerComponent implements Component<EntityStore> {
                     new KeyedCodec<>("UnlockedHexCreatures", Codec.STRING_ARRAY),
                     (component, value) -> replace(component.unlockedHexCreatures, value),
                     component -> component.unlockedHexCreatures.toArray(new String[0])
+            ).add()
+            .append(
+                    new KeyedCodec<>("DiscoveredVoidCreatures", Codec.STRING_ARRAY),
+                    (component, value) -> replace(component.discoveredVoidCreatures, value),
+                    component -> component.discoveredVoidCreatures.toArray(new String[0])
             ).add()
             .build();
 
@@ -275,6 +281,16 @@ public class EvokerComponent implements Component<EntityStore> {
         if (entityId == null || entityId.isEmpty()) return false;
 
         return unlockedHexCreatures.add(entityId);
+    }
+
+    public boolean isVoidCreatureDiscovered(@Nullable String id) {
+        return id != null && discoveredVoidCreatures.contains(id);
+    }
+
+    public boolean discoverVoidCreature(@Nullable String id) {
+        if (id == null || id.isEmpty()) return false;
+
+        return discoveredVoidCreatures.add(id);
     }
 
     public boolean canAddHexCreature() {

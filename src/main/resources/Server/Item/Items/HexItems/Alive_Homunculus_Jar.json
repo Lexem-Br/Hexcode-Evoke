@@ -35,8 +35,8 @@
   "Set": "Furniture_Human",
   "BlockType": {
     "BlockParticleSetId": "Dust",
-    "BlockSoundSetId": "Metal",
-    "PhysicalMaterialId": "Metal",
+    "BlockSoundSetId": "Glass",
+    "PhysicalMaterialId": "Glass",
     "CustomModel": "Blocks/Homunculus/Homunculus_Jar.blockymodel",
     "CustomModelTexture": [
       {

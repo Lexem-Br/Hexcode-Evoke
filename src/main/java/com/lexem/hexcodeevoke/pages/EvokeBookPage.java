@@ -32,6 +32,7 @@ import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureEntrySync;
 import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureNames;
 import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureUnlockUtils;
 import com.lexem.hexcodeevoke.utils.hexcreature.UnloadedHexCreatureDespawner;
+import com.lexem.hexcodeevoke.utils.voidarena.VoidCreatures;
 import com.lexem.hexcodeevoke.utils.wand.WandIndicatorUtils;
 
 import javax.annotation.Nonnull;
@@ -42,6 +43,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
     private static final String DEFAULT_ICON = "Hex_Mannequin_Block";
     private static final String TEXT_PAGE_FILE = "Pages/EvokeBookTextPage.ui";
     private static final String CREATURE_PAGE_FILE = "Pages/EvokeBookCreaturePage.ui";
+    private static final String VOID_CREATURE_PAGE_FILE = "Pages/EvokeBookVoidCreaturePage.ui";
     private static final String VARIANT_ICON_FILE = "Pages/EvokeBookVariantIcon.ui";
     private static final String SUMMARY_PAGE_FILE = "Pages/EvokeBookSummaryPage.ui";
     private static final String SUMMARY_ENTRY_FILE = "Pages/EvokeBookSummaryEntry.ui";
@@ -54,6 +56,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
     private Category category = Category.LIST;
     private int guideSpread = 0;
     private int creaturesSpread = 0;
+    private int voidCreaturesSpread = 0;
     private int listSpread = 0;
     private final String pageNameFile;
     private final String cardNameFile;
@@ -62,7 +65,8 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
     private enum Category {
         LIST("#ListTab", "evoke.book.tabs.list"),
         GUIDE("#GuideTab", "evoke.book.tabs.guide"),
-        CREATURES("#CreaturesTab", "evoke.book.tabs.creatures");
+        CREATURES("#CreaturesTab", "evoke.book.tabs.creatures"),
+        VOID_CREATURES("#VoidCreaturesTab", "evoke.book.tabs.void_creatures");
 
         private final String tabSelector;
         private final String translationKey;
@@ -227,16 +231,12 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
 
     private void buildPages(@Nullable EvokerComponent evoker, @Nonnull UICommandBuilder commandBuilder, @Nonnull UIEventBuilder eventBuilder) {
         List<CreatureEntry> creatures = category == Category.CREATURES ? getCreatureEntries() : List.of();
-        int entryCount = category == Category.CREATURES ? creatures.size() : GUIDE_PAGES.length;
+        int entryCount = getEntryCount(creatures);
         int summaryPages = Math.max(1, (entryCount + SUMMARY_ENTRIES_PER_PAGE - 1) / SUMMARY_ENTRIES_PER_PAGE);
         int pageCount = summaryPages + entryCount;
         int lastSpread = Math.max(0, (pageCount - 1) / 2);
-        int spread = Math.min(category == Category.CREATURES ? creaturesSpread : guideSpread, lastSpread);
-        if (category == Category.CREATURES) {
-            creaturesSpread = spread;
-        } else {
-            guideSpread = spread;
-        }
+        int spread = Math.min(getSpread(), lastSpread);
+        setSpread(spread);
 
         int firstPage = spread * 2;
         String[] containers = {"#LeftPage", "#RightPage"};
@@ -255,6 +255,9 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
                 } else {
                     createLockedCreaturePage(commandBuilder, containers[i], entry);
                 }
+            } else if (category == Category.VOID_CREATURES) {
+                VoidCreatures.VoidCreature creature = VoidCreatures.getAll().get(page - summaryPages);
+                createVoidCreaturePage(commandBuilder, containers[i], creature, evoker != null && evoker.isVoidCreatureDiscovered(creature.id()));
             } else {
                 createGuidePage(commandBuilder, containers[i], GUIDE_PAGES[page - summaryPages]);
             }
@@ -264,6 +267,33 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         commandBuilder.set("#NextPageButton.Visible", spread < lastSpread);
         commandBuilder.set("#LeftPageNumber.Text", firstPage < pageCount ? String.valueOf(firstPage + 1) : "");
         commandBuilder.set("#RightPageNumber.Text", firstPage + 1 < pageCount ? String.valueOf(firstPage + 2) : "");
+    }
+
+    private int getEntryCount(@Nonnull List<CreatureEntry> creatures) {
+        return switch (category) {
+            case CREATURES -> creatures.size();
+            case VOID_CREATURES -> VoidCreatures.getAll().size();
+            default -> GUIDE_PAGES.length;
+        };
+    }
+
+    private int getSpread() {
+        return switch (category) {
+            case GUIDE -> guideSpread;
+            case CREATURES -> creaturesSpread;
+            case VOID_CREATURES -> voidCreaturesSpread;
+            case LIST -> listSpread;
+        };
+    }
+
+    private void setSpread(int spread) {
+        int value = Math.max(0, spread);
+        switch (category) {
+            case GUIDE -> guideSpread = value;
+            case CREATURES -> creaturesSpread = value;
+            case VOID_CREATURES -> voidCreaturesSpread = value;
+            case LIST -> listSpread = value;
+        }
     }
 
     private void createSummaryPage(
@@ -279,7 +309,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
         commandBuilder.append(container, SUMMARY_PAGE_FILE);
         commandBuilder.set(selector + " #SummaryTitle.Text", Message.translation("evoke.book.summary.title"));
 
-        int entryCount = category == Category.CREATURES ? creatures.size() : GUIDE_PAGES.length;
+        int entryCount = getEntryCount(creatures);
         int firstEntry = summaryPage * SUMMARY_ENTRIES_PER_PAGE;
         int lastEntry = Math.min(entryCount, firstEntry + SUMMARY_ENTRIES_PER_PAGE);
         for (int entry = firstEntry; entry < lastEntry; entry++) {
@@ -296,6 +326,13 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
                 commandBuilder.set(rowSelector + " #EntryIcon.ItemId", getItemIcon(hexItem.getBlockId()));
                 commandBuilder.set(rowSelector + " #EntryIcon.Visible", true);
                 commandBuilder.set(rowSelector + " #EntryIconSpacer.Visible", true);
+            } else if (category == Category.VOID_CREATURES) {
+                VoidCreatures.VoidCreature creature = VoidCreatures.getAll().get(entry);
+                if (evoker != null && evoker.isVoidCreatureDiscovered(creature.id())) {
+                    commandBuilder.set(rowSelector + " #EntryButton.Text", Message.translation(creature.nameKey()));
+                } else {
+                    commandBuilder.set(rowSelector + " #EntryButton.Text", LOCKED_TEXT);
+                }
             } else {
                 commandBuilder.set(rowSelector + " #EntryButton.Text", Message.translation("evoke.book.guide." + GUIDE_PAGES[entry] + ".title"));
             }
@@ -378,6 +415,38 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
 
         commandBuilder.set(selector + " #DescriptionTitle.Text", Message.translation("evoke.book.creatures.location"));
         commandBuilder.set(selector + " #Description.Text", HexCreatureUnlockUtils.getLocation(hexItem));
+    }
+
+    private static void createVoidCreaturePage(
+            @Nonnull UICommandBuilder commandBuilder,
+            @Nonnull String container,
+            @Nonnull VoidCreatures.VoidCreature creature,
+            boolean discovered
+    ) {
+        String selector = container + "[0]";
+        commandBuilder.append(container, VOID_CREATURE_PAGE_FILE);
+
+        if (!discovered) {
+            commandBuilder.set(selector + " #CreatureName.Text", LOCKED_TEXT);
+            commandBuilder.set(selector + " #CreatureImage.AssetPath", creature.silhouettePath());
+            commandBuilder.set(selector + " #DescriptionTitle.Text", Message.translation("evoke.book.creatures.location"));
+            commandBuilder.set(selector + " #Description.Text", Message.translation("evoke.book.void_creatures.locked"));
+            commandBuilder.set(selector + " #AttacksSection.Visible", false);
+            return;
+        }
+
+        commandBuilder.set(selector + " #CreatureName.Text", Message.translation(creature.nameKey()));
+        commandBuilder.set(selector + " #CreatureImage.AssetPath", creature.imagePath());
+        commandBuilder.set(selector + " #DescriptionTitle.Text", Message.translation("evoke.book.creatures.characteristics"));
+        commandBuilder.set(selector + " #Description.Text", Message.translation(creature.textKey("description")));
+        commandBuilder.set(selector + " #AttacksTitle.Text", Message.translation("evoke.book.void_creatures.attacks"));
+        commandBuilder.set(selector + " #Attacks.Text", Message.translation(creature.textKey("attacks")));
+
+        if (creature.hasWeakness()) {
+            commandBuilder.set(selector + " #WeaknessSection.Visible", true);
+            commandBuilder.set(selector + " #WeaknessTitle.Text", Message.translation("evoke.book.void_creatures.weakness"));
+            commandBuilder.set(selector + " #Weakness.Text", Message.translation(creature.textKey("weakness")));
+        }
     }
 
     @Nonnull
@@ -603,13 +672,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
                         } catch (IllegalArgumentException e) {
                             break;
                         }
-                        if (category == Category.GUIDE) {
-                            guideSpread = 0;
-                        } else if (category == Category.CREATURES) {
-                            creaturesSpread = 0;
-                        } else {
-                            listSpread = 0;
-                        }
+                        setSpread(0);
                         refreshPage(ref, store);
                     }
                     break;
@@ -620,23 +683,13 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
                     } catch (NumberFormatException e) {
                         break;
                     }
-                    if (category == Category.GUIDE) {
-                        guideSpread = Math.max(0, targetPage / 2);
-                    } else if (category == Category.CREATURES) {
-                        creaturesSpread = Math.max(0, targetPage / 2);
-                    }
+                    if (category != Category.LIST) setSpread(targetPage / 2);
                     refreshPage(ref, store);
                     break;
                 case "PrevPage":
                 case "NextPage":
                     int step = data.action.equals("NextPage") ? 1 : -1;
-                    if (category == Category.GUIDE) {
-                        guideSpread = Math.max(0, guideSpread + step);
-                    } else if (category == Category.CREATURES) {
-                        creaturesSpread = Math.max(0, creaturesSpread + step);
-                    } else {
-                        listSpread = Math.max(0, listSpread + step);
-                    }
+                    setSpread(getSpread() + step);
                     refreshPage(ref, store);
                     break;
                 default:

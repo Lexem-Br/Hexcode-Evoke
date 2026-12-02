@@ -1,5 +1,5 @@
 {
-  "$Comment": "Void Rift event arena reward chest loot for a slow clear (the base reward). Rolled once per player inside the arena when the Void chest unlocks. Which list applies and the time limits are set in Server/Evoke/VoidArenaRewards/Void_Arena_Event_Rewards.json.",
+  "$Comment": "Void Rift event arena reward chest loot for a slow clear (the base reward). Rolled once per player inside the arena when the Void chest unlocks.",
   "Container": {
     "Type": "Multiple",
     "Containers": [

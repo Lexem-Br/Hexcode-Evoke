@@ -9,7 +9,22 @@
       "x": 0,
       "y": 0,
       "z": 0,
-      "name": "Evoke_Void_Arena_Beacon"
+      "name": "Evoke_Void_Arena_Beacon",
+      "components": {
+        "Components": {
+          "BlockMapMarker": {
+            "Name": "evoke.items.Evoke_Void_Arena_Portal.name",
+            "Icon": "Evoke_Void_Rift.png",
+            "CompassIcon": "Evoke_Void_Rift.png",
+            "Alert": {
+              "Icon": "Evoke_Void_Rift.png",
+              "Tint": "#B66BFF",
+              "Timeout": 25,
+              "Duration": 15
+            }
+          }
+        }
+      }
     },
     {
       "x": 0,
