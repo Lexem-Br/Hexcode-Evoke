@@ -1,0 +1,15 @@
+{
+  "Type": "Variant",
+  "Reference": "Template_Hex_Snowman",
+  "Modify": {
+    "Appearance": "Hex_Snowman",
+    "DropHexItem": "WinterHoliday_Snowman",
+    "StopDistance": 3,
+    "NameTranslationKey": { "Compute": "NameTranslationKey" }
+  },
+  "Parameters": {
+    "NameTranslationKey": {
+      "Value": "evoke.npcRoles.Hex_Snowman.name"
+    }
+  }
+}

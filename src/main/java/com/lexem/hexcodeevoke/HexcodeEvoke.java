@@ -208,6 +208,7 @@ public class HexcodeEvoke extends JavaPlugin {
         npcPlugin.registerCoreComponentType("Evoke:FinishRefuel", BuilderActionFinishRefuel::new);
         npcPlugin.registerCoreComponentType("Evoke:SnapToBlockCenter", BuilderActionSnapToBlockCenter::new);
         npcPlugin.registerCoreComponentType("Evoke:TransportItems", BuilderActionTransportItems::new);
+        npcPlugin.registerCoreComponentType("Evoke:LaySnow", BuilderActionLaySnow::new);
         npcPlugin.registerCoreComponentType("Evoke:VoidArenaWave", () -> new BuilderActionVoidArenaWave(false));
         npcPlugin.registerCoreComponentType("Evoke:VoidArenaWaveCleared", () -> new BuilderActionVoidArenaWave(true));
         npcPlugin.registerCoreComponentType("Evoke:VoidArenaVictory", BuilderActionVoidArenaVictory::new);

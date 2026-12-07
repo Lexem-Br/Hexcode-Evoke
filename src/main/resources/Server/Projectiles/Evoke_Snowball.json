@@ -1,0 +1,23 @@
+{
+  "SticksVertically": true,
+  "MuzzleVelocity": 40,
+  "TerminalVelocity": 40,
+  "Gravity": 20,
+  "DeathEffectsOnHit": true,
+  "DepthShot": 1,
+  "HorizontalCenterShot": 0.3,
+  "PitchAdjustShot": false,
+  "BounceSoundEventId": "SFX_Snow_Land",
+  "Damage": 1,
+  "DeadTimeMiss": 0,
+  "Appearance": "Evoke_Snowball",
+  "DeathSoundEventId": "SFX_Snow_Break",
+  "DeathParticles": {
+    "SystemId": "Block_Break_Snow",
+    "Color": "#ddf0f4"
+  },
+  "HitParticles": {
+    "SystemId": "Block_Break_Snow",
+    "Color": "#ddf0f4"
+  }
+}

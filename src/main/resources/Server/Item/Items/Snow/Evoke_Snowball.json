@@ -1,0 +1,82 @@
+{
+  "TranslationProperties": {
+    "Name": "evoke.items.Evoke_Snowball.name",
+    "Description": "evoke.items.Evoke_Snowball.description"
+  },
+  "Categories": [
+    "Items.Ingredients"
+  ],
+  "BlockType": {
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "CustomModel": "Items/Snowball/Snowball.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Weight": 1,
+        "Texture": "Items/Snowball/Snowball_Texture.png"
+      }
+    ],
+    "Group": "",
+    "Flags": {},
+    "RandomRotation": "YawStep1",
+    "Gathering": {
+      "Harvest": {},
+      "Soft": {
+        "IsWeaponBreakable": false
+      }
+    },
+    "BlockParticleSetId": "Snow",
+    "Support": {
+      "Down": [
+        {
+          "FaceType": "Full"
+        }
+      ]
+    },
+    "ParticleColor": "#ddf0f4",
+    "Material": "Empty",
+    "HitboxType": "Plant_Small",
+    "BlockSoundSetId": "Snow",
+    "PhysicalMaterialId": "Snow",
+    "CustomModelScale": 0.75,
+    "TextureComputedColor": "#DCF1F5"
+  },
+  "PlayerAnimationsId": "Item",
+  "IconProperties": {
+    "Scale": 1.5,
+    "Rotation": [
+      10.125,
+      54,
+      16.875
+    ],
+    "Translation": [
+      0,
+      -4
+    ]
+  },
+  "Icon": "Icons/ItemsGenerated/Evoke_Snowball.png",
+  "Scale": 1.5,
+  "Interactions": {
+    "Secondary": "Item_Throw"
+  },
+  "InteractionVars": {
+    "Item_Throw_Projectile": {
+      "Interactions": [
+        {
+          "Parent": "Item_Throw_Projectile",
+          "ProjectileId": "Evoke_Snowball",
+          "Effects": {
+            "CameraEffect": "Unarmed_Swing_Horizontal"
+          }
+        }
+      ]
+    }
+  },
+  "Tags": {
+    "Type": [
+      "Ingredient"
+    ]
+  },
+  "ItemSoundSetId": "ISS_Blocks_Soft",
+  "DropOnDeath": true
+}

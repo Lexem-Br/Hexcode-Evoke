@@ -162,6 +162,16 @@
       "BookDescription": "evoke.book.creatures.Hex_Broom.description"
     },
     {
+      "BlockId": "WinterHoliday_Snowman",
+      "EntityId": "Hex_Snowman",
+      "RequiresUnlock": true,
+      "BookLocation": "evoke.book.creatures.location.void_arena_2",
+      "EssenceCost": 30,
+      "LifeEssencePerMinute": 0.1,
+      "HasHotbarSlot": true,
+      "BookDescription": "evoke.book.creatures.Hex_Snowman.description"
+    },
+    {
       "BlockId": "Recipe_Book_Magic_Void",
       "EntityId": "Arcane_Codex_Void",
       "RequiresUnlock": true,

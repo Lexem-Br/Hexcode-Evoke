@@ -556,7 +556,7 @@ public class HCProfilePage extends InteractiveCustomUIPage<HCProfilePage.HCProfi
         if (hexCreatureComponent == null) return;
 
         commandBuilder.set("#HCIcon.ItemId", hexCreatureComponent.getBlockName());
-        commandBuilder.set("#HCName.Text", HexCreatureNames.display(hexCreatureComponent));
+        HexCreatureNames.setLabel(commandBuilder, "#HCName.Text", hexCreatureComponent);
 
         String uuidString = hexCreatureComponent.getEvokerUUID();
         Ref<EntityStore> evokerRef = uuidString != null ? UuidUtils.getRef(store, uuidString) : null;
