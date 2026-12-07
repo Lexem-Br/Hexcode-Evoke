@@ -5,7 +5,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
 import com.hypixel.hytale.server.npc.corecomponents.ActionBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.instructions.ExecutionSupport;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
 import com.lexem.hexcodeevoke.npc.actions.hexcreature.builders.BuilderActionTargetPlayAnimation;
@@ -32,7 +32,7 @@ public class ActionTargetPlayAnimation extends ActionBase {
         Ref<EntityStore> npcTarget = sensorInfo.getPositionProvider().getTarget();
         if (npcTarget == null) return false;
 
-        NPCEntity npcComponent = store.getComponent(npcTarget, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcComponent = store.getComponent(npcTarget, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcComponent == null) return false;
 
         npcComponent.playAnimation(npcTarget, this.slot.getMappedSlot(), this.animationId, store);

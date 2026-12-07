@@ -18,7 +18,7 @@ import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystem
 import com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath;
 import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.movement.MotionKind;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionControllerBase;
 import com.hypixel.hytale.server.npc.role.Role;
@@ -53,7 +53,7 @@ public class HexCreatureClimbStateSystem extends EntityTickingSystem<EntityStore
             @Nonnull CommandBuffer<EntityStore> commandBuffer
     ) {
         MovementStatesComponent movementStatesComponent = archetypeChunk.getComponent(index, MovementStatesComponent.getComponentType());
-        NPCEntity npcComponent = archetypeChunk.getComponent(index, NPCEntity.getComponentType());
+        NPCComponent npcComponent = archetypeChunk.getComponent(index, NPCComponent.getComponentType());
         if (movementStatesComponent == null || npcComponent == null) return;
 
         MovementStates movementStates = movementStatesComponent.getMovementStates();
@@ -120,7 +120,7 @@ public class HexCreatureClimbStateSystem extends EntityTickingSystem<EntityStore
     @Override
     public Query<EntityStore> getQuery() {
         return Query.and(
-                NPCEntity.getComponentType(),
+                NPCComponent.getComponentType(),
                 MovementStatesComponent.getComponentType(),
                 Query.or(HexCreatureComponent.getComponentType(), HexCreatureMinionComponent.getComponentType())
         );

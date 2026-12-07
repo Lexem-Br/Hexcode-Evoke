@@ -20,7 +20,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.TargetUtil;
 import com.hypixel.hytale.server.npc.components.messaging.BeaconSupport;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.lexem.hexcodeevoke.components.EvokerComponent;
 import com.lexem.hexcodeevoke.hexitems.AllowedHexItemsAsset;
 import com.lexem.hexcodeevoke.utils.common.ErrorMessageUtils;
@@ -140,7 +140,7 @@ public class HCSelectionInteraction extends EvokeSimpleInteraction {
                     return;
                 }
 
-                NPCEntity npcEntity = store.getComponent(targetEntity, Objects.requireNonNull(NPCEntity.getComponentType()));
+                NPCComponent npcEntity = store.getComponent(targetEntity, Objects.requireNonNull(NPCComponent.getComponentType()));
                 if (npcEntity == null) {
                     if (!hasSelectedHC && !reverse) {
                         PlayerRef playerRef2 = store.getComponent(playerRef, PlayerRef.getComponentType());

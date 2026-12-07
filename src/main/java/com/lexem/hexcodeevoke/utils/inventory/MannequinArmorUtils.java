@@ -363,11 +363,11 @@ public final class MannequinArmorUtils {
         if (attachments.size() == baseCount) return base;
 
         return new Model(
-                base.getModelAssetId(), base.getScale(), base.getRandomAttachmentIds(),
+                base.getModelAssetId(), base.getScale(), base.getRandomAttachmentIds(), base.getConditionalAttachmentIds(),
                 attachments.toArray(ModelAttachment[]::new), base.getBoundingBox(),
                 base.getModel(), base.getTexture(), base.getGradientSet(), base.getGradientId(),
                 base.getEyeHeight(), base.getCrouchOffset(), base.getSittingOffset(), base.getSleepingOffset(),
-                base.getAnimationSetMap(), base.getCamera(), base.getLight(), base.getParticles(), base.getTrails(),
+                base.getAnimationSetMap(), base.getCamera(), base.getLight(), base.getParticles(), base.getTrails(), base.getBlockCollisionEffects(),
                 base.getPhysicsValues(), base.getDetailBoxes(), base.getPhobia(), base.getPhobiaModelAssetId()
         );
     }

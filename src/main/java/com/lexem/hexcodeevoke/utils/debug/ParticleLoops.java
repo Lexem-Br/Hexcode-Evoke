@@ -1,8 +1,8 @@
 package com.lexem.hexcodeevoke.utils.debug;
 
-import com.hypixel.hytale.server.core.HytaleServer;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.World;
+import com.lexem.hexcodeevoke.HexcodeEvoke;
 import org.joml.Vector3d;
 
 import javax.annotation.Nonnull;
@@ -25,7 +25,7 @@ public final class ParticleLoops {
         long intervalMs = Math.max(50L, Math.round(intervalSeconds * 1000.0));
         List<ScheduledFuture<?>> loops = LOOPS.computeIfAbsent(owner, key -> new CopyOnWriteArrayList<>());
         ScheduledFuture<?>[] self = new ScheduledFuture<?>[1];
-        self[0] = HytaleServer.SCHEDULED_EXECUTOR.scheduleAtFixedRate(() -> {
+        self[0] = HexcodeEvoke.get().getTaskRegistry().scheduleAtFixedRate(() -> {
             if (!world.isAlive()) {
                 cancel(owner, self[0]);
                 return;

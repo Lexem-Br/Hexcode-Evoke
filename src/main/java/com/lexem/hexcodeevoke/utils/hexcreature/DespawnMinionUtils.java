@@ -4,7 +4,7 @@ import com.hypixel.hytale.component.ComponentAccessor;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.lexem.hexcodeevoke.components.HexCreatureComponent;
 import com.lexem.hexcodeevoke.components.HexCreatureMinionComponent;
 import com.lexem.hexcodeevoke.utils.inventory.DropItemsUtils;
@@ -18,7 +18,7 @@ public class DespawnMinionUtils {
     }
 
     public static void despawnMinion(@Nonnull Store<EntityStore> store, @Nonnull Ref<EntityStore> npcRef, @Nonnull ComponentAccessor<EntityStore> commandBuffer) {
-        NPCEntity npcComponent = store.getComponent(npcRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcComponent = store.getComponent(npcRef, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcComponent == null) return;
 
         DropItemsUtils.dropAllInventoryItems(store, npcRef, commandBuffer);

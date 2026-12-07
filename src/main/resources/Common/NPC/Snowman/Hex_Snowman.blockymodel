@@ -119,7 +119,7 @@
             {
               "id": "4",
               "name": "Torso",
-              "position": {"x": 0, "y": 20, "z": 0},
+              "position": {"x": 0, "y": 13, "z": 0},
               "orientation": {"x": 0, "y": 0, "z": 0, "w": 1},
               "shape": {
                 "type": "none",
@@ -138,7 +138,7 @@
                 {
                   "id": "5",
                   "name": "Torso_Ball",
-                  "position": {"x": 0, "y": 0, "z": 0},
+                  "position": {"x": 0, "y": 7, "z": 0},
                   "orientation": {"x": 0.04358, "y": 0.0019, "z": -0.04358, "w": 0.9981},
                   "shape": {
                     "type": "box",
@@ -259,7 +259,7 @@
                 {
                   "id": "8",
                   "name": "Head",
-                  "position": {"x": 0, "y": 9, "z": 0},
+                  "position": {"x": 0, "y": 16, "z": 0},
                   "orientation": {"x": 0, "y": 0, "z": 0, "w": 1},
                   "shape": {
                     "type": "none",
@@ -643,7 +643,7 @@
                 {
                   "id": "18",
                   "name": "Arm_L",
-                  "position": {"x": 8.81344, "y": 7.36027, "z": -1.42045},
+                  "position": {"x": 8.81344, "y": 14.36027, "z": -1.42045},
                   "orientation": {"x": 0.03621, "y": 0.10498, "z": 0.21943, "w": 0.96929},
                   "shape": {
                     "type": "box",
@@ -747,7 +747,7 @@
                 {
                   "id": "20",
                   "name": "Arm_R",
-                  "position": {"x": -7.18584, "y": 8.13055, "z": 0.29108},
+                  "position": {"x": -7.18584, "y": 15.13055, "z": 0.29108},
                   "orientation": {"x": -0.01131, "y": -0.06448, "z": -0.27869, "w": 0.95815},
                   "shape": {
                     "type": "box",

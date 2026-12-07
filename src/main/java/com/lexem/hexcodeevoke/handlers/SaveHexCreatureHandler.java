@@ -6,7 +6,7 @@ import com.hypixel.hytale.logger.HytaleLogger;
 import com.hypixel.hytale.server.core.entity.UUIDComponent;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.lexem.hexcodeevoke.components.EvokerComponent;
 import com.lexem.hexcodeevoke.components.HexCreatureComponent;
@@ -33,7 +33,7 @@ public class SaveHexCreatureHandler implements Consumer<SaveHexCreatureEvent> {
             if (playerRef == null) return;
 
             Ref<EntityStore> refESNPC = event.refESNPC();
-            NPCEntity npcEntity = store.getComponent(refESNPC, Objects.requireNonNull(NPCEntity.getComponentType()));
+            NPCComponent npcEntity = store.getComponent(refESNPC, Objects.requireNonNull(NPCComponent.getComponentType()));
             if (npcEntity == null) return;
 
             UUIDComponent uuidComponent = store.getComponent(refESNPC, UUIDComponent.getComponentType());
