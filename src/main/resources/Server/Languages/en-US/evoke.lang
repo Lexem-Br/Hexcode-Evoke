@@ -142,6 +142,7 @@ life_essence.depleted.description={name} ran out of Essence of Life and returned
 items.Essence_Tray.name=Essence Tray
 items.Essence_Tray.description=A small tray with <b>5 slots</b> that only holds <b>Essence of Life</b>.
 items.Evoke_Snow_Layer.name=Snow Layer
+items.Evoke_Snow_Wall.name=Snow Wall Layer
 items.Evoke_Snowball.name=Snowball
 items.Evoke_Snowball.description=A handful of packed snow, ready to be thrown.
 

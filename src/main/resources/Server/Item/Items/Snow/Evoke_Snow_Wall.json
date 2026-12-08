@@ -1,0 +1,41 @@
+{
+  "TranslationProperties": {
+    "Name": "evoke.items.Evoke_Snow_Wall.name"
+  },
+  "PlayerAnimationsId": "Block",
+  "BlockType": {
+    "Material": "Empty",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "Group": "Snow",
+    "CustomModel": "Blocks/Snow_Wall/Snow_Wall.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/Soil_Snow.png",
+        "Weight": 1
+      }
+    ],
+    "VariantRotation": "NESW",
+    "HitboxType": "Evoke_Snow_Wall",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "Evoke_Snowball"
+      }
+    },
+    "Support": {
+      "North": [
+        {
+          "FaceType": "Full"
+        }
+      ]
+    },
+    "BlockParticleSetId": "Snow",
+    "ParticleColor": "#ddf0f4",
+    "BlockSoundSetId": "Snow",
+    "PhysicalMaterialId": "Snow",
+    "TextureComputedColor": "#DCF1F5"
+  },
+  "Icon": "Icons/ItemsGenerated/Soil_Snow_Half.png",
+  "ItemSoundSetId": "ISS_Blocks_Soft"
+}

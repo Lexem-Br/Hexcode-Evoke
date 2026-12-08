@@ -63,8 +63,9 @@
     "Item_Throw_Projectile": {
       "Interactions": [
         {
-          "Parent": "Item_Throw_Projectile",
-          "ProjectileId": "Evoke_Snowball",
+          "Type": "Projectile",
+          "Config": "Projectile_Config_Evoke_Snowball",
+          "RunTime": 0.25,
           "Effects": {
             "CameraEffect": "Unarmed_Swing_Horizontal"
           }

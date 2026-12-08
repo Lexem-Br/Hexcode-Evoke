@@ -52,6 +52,18 @@
     "PhysicalMaterialId": "Snow",
     "TextureComputedColor": "#DCF1F5"
   },
-  "Icon": "Icons/ItemsGenerated/Soil_Snow_Half.png",
-  "ItemSoundSetId": "ISS_Blocks_Soft"
+  "Icon": "Icons/ItemsGenerated/Evoke_Snow_Layer.png",
+  "ItemSoundSetId": "ISS_Blocks_Soft",
+  "IconProperties": {
+    "Scale": 0.5882300138473511,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -3
+    ]
+  }
 }

@@ -189,10 +189,15 @@
           }
         },
         {
+          "$Comment": "Arrived: the wander circle moves here, otherwise Idle keeps it around where it was spawned",
           "Sensor": {
             "Type": "Any"
           },
           "Actions": [
+            {
+              "Type": "SetLeashPosition",
+              "ToCurrent": true
+            },
             {
               "Type": "State",
               "State": "Idle"

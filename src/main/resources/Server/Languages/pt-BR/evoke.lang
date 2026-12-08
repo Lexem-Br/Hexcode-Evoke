@@ -142,6 +142,7 @@ life_essence.depleted.description={name} ficou sem Essência de Vida e voltou à
 items.Essence_Tray.name=Bandeja de Essência
 items.Essence_Tray.description=Uma pequena bandeja com <b>5 espaços</b> que só guarda <b>Essência de Vida</b>.
 items.Evoke_Snow_Layer.name=Camada de Neve
+items.Evoke_Snow_Wall.name=Camada de Neve na Parede
 items.Evoke_Snowball.name=Bola de Neve
 items.Evoke_Snowball.description=Um punhado de neve compactada, pronto para ser arremessado.
 
