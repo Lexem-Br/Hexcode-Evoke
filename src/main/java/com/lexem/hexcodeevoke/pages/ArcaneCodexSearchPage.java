@@ -72,7 +72,7 @@ public class ArcaneCodexSearchPage extends InteractiveCustomUIPage<ArcaneCodexSe
         HexCreatureComponent hexCreature = npcRef.isValid() ? store.getComponent(npcRef, HexCreatureComponent.getComponentType()) : null;
         if (hexCreature != null) {
             commandBuilder.set("#HCIcon.ItemId", hexCreature.getBlockName());
-            commandBuilder.set("#HCName.Text", HexCreatureNames.display(hexCreature));
+            HexCreatureNames.setLabel(commandBuilder, "#HCName.Text", hexCreature);
         }
 
         buildItems(commandBuilder, eventBuilder, hexCreature);

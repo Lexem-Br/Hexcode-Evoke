@@ -9,7 +9,7 @@
   },
   "DamageEffects": {
     "Knockback": {
-      "Type": "Point",
+      "Type": "Radial",
       "Force": 22.5,
       "VelocityY": 8,
       "VelocityType": "Set",

@@ -51,6 +51,7 @@ npcRoles.Hex_Pumpkin_Orange.name=Abóbora Hex Laranja
 npcRoles.Hex_Pumpkin_Yellow.name=Abóbora Hex Amarela
 npcRoles.Wisp_Torch.name=Tocha Fátua
 npcRoles.Creeping_Torch.name=Tocha Rastejante
+npcRoles.Hex_Snowman.name=Boneco de Neve Hex
 
 workbench.benchCategories.evoke=Hexcode Evoke
 
@@ -132,6 +133,7 @@ book.creatures.Hex_Broom.description=Vaga aleatoriamente pelo local, recolhe os 
 book.creatures.Arcane_Codex.description=Um livro voador que registra os itens nos baús que já viu.\n\nEnvie-o a um local com uma varinha e ele explora os baús próximos, memorizando o conteúdo deles.\n\nInteraja com ele para procurar um item: ele voa até o baú mais próximo que tem o item e espera lá.
 book.creatures.Wisp_Torch.description=Uma tocha com asas que voa ao seu lado, iluminando o caminho.\n\nAo ser revertida ou recolhida, vira uma tocha de chão.
 book.creatures.Creeping_Torch.description=Uma tocha que anda com quatro pernas e ilumina o caminho.\n\nEscala paredes e sobe degraus de um bloco pulando. Envie-a com uma varinha para qualquer parede ou teto e ela rasteja até lá pelas superfícies.
+book.creatures.Hex_Snowman.description=Um boneco de neve animado que vaga pelo local e deixa um rastro de neve por onde passa.\n\nA neve quebra com um único golpe e solta uma bola de neve.
 
 life_essence.low.title=Pouca Essência de Vida
 life_essence.low.description={name} tem {stored} / {capacity} de Essência de Vida
@@ -139,6 +141,13 @@ life_essence.depleted.title=Essência de Vida esgotada
 life_essence.depleted.description={name} ficou sem Essência de Vida e voltou à forma de origem
 items.Essence_Tray.name=Bandeja de Essência
 items.Essence_Tray.description=Uma pequena bandeja com <b>5 espaços</b> que só guarda <b>Essência de Vida</b>.
+items.Evoke_Snow_Layer.name=Camada de Neve
+items.Evoke_Snow_Wall.name=Camada de Neve na Parede
+items.Evoke_Snow_Edge.name=Camada de Neve em L
+items.Evoke_Snow_Corner.name=Camada de Neve na Quina
+items.Evoke_Snow_Nook.name=Camada de Neve com 3 Lados
+items.Evoke_Snowball.name=Bola de Neve
+items.Evoke_Snowball.description=Um punhado de neve compactada, pronto para ser arremessado.
 
 unlock.title=Nova criatura Hex registrada
 unlock.description={name} foi registrada no Livro de Evocação

@@ -7,8 +7,10 @@ import com.hypixel.hytale.component.CommandBuffer;
 import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.logger.HytaleLogger;
+import com.hypixel.hytale.protocol.BlockMaterial;
 import com.hypixel.hytale.protocol.InteractionState;
 import com.hypixel.hytale.protocol.InteractionType;
+import com.hypixel.hytale.server.core.asset.type.blocktype.config.BlockType;
 import com.hypixel.hytale.server.core.entity.Dirty;
 import com.hypixel.hytale.server.core.entity.InteractionContext;
 import com.hypixel.hytale.server.core.modules.interaction.interaction.CooldownHandler;
@@ -74,7 +76,9 @@ public class TargetSelectionInteraction extends EvokeSimpleInteraction {
                 return;
             }
 
-            Vector3d targetPosition = TargetUtil.getTargetLocation(playerRef, maxDistance, accessor);
+            // Passes through blocks with no collision (snow layers, grass, flowers): stopping on them would put the
+            // target at the top of their cell, up to a block above the ground, where a walking creature never arrives.
+            Vector3d targetPosition = TargetUtil.getTargetLocation(playerRef, TargetSelectionInteraction::stopsTarget, maxDistance, accessor);
             if (targetPosition == null) {
                 PlayerRef playerRef2 = store.getComponent(playerRef, PlayerRef.getComponentType());
                 ErrorMessageUtils.sendMessageErrorJoinInt2(
@@ -158,5 +162,11 @@ public class TargetSelectionInteraction extends EvokeSimpleInteraction {
             LOGGER.atSevere().withCause(e).log("[hexcode evoke] EvokeTargetPosition failed");
             context.getState().state = InteractionState.Failed;
         }
+    }
+
+    private static boolean stopsTarget(int blockId) {
+        if (blockId == BlockType.EMPTY_ID) return false;
+        BlockType blockType = BlockType.getAssetMap().getAsset(blockId);
+        return blockType == null || blockType.getMaterial() == BlockMaterial.Solid;
     }
 }

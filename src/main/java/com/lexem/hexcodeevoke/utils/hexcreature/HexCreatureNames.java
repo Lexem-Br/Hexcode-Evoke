@@ -2,6 +2,7 @@ package com.lexem.hexcodeevoke.utils.hexcreature;
 
 import com.hypixel.hytale.server.core.Message;
 import com.hypixel.hytale.server.core.modules.i18n.I18nModule;
+import com.hypixel.hytale.server.core.ui.builder.UICommandBuilder;
 import com.lexem.hexcodeevoke.components.HexCreatureName;
 
 import javax.annotation.Nonnull;
@@ -19,6 +20,21 @@ public final class HexCreatureNames {
 
         String nameKey = hexCreature.getNameKey();
         return nameKey != null ? Message.translation(nameKey) : Message.raw(hexCreature.getTypeId());
+    }
+
+    public static void setLabel(@Nonnull UICommandBuilder commandBuilder, @Nonnull String selector, @Nonnull HexCreatureName hexCreature) {
+        String customName = customName(hexCreature);
+        if (customName != null) {
+            commandBuilder.set(selector, customName);
+            return;
+        }
+
+        String nameKey = hexCreature.getNameKey();
+        if (nameKey != null) {
+            commandBuilder.set(selector, Message.translation(nameKey));
+        } else {
+            commandBuilder.set(selector, hexCreature.getTypeId());
+        }
     }
 
     @Nonnull

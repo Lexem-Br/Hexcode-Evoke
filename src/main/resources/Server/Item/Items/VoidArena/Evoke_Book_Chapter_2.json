@@ -31,7 +31,8 @@
           "Type": "Evoke:UnlockHexCreature",
           "HexCreatures": [
             "Arcane_Codex_Void",
-            "Hex_Broom"
+            "Hex_Broom",
+            "Hex_Snowman"
           ],
           "Next": {
             "Type": "ModifyInventory",
@@ -46,7 +47,8 @@
           "Type": "Evoke:UnlockHexCreature",
           "HexCreatures": [
             "Arcane_Codex_Void",
-            "Hex_Broom"
+            "Hex_Broom",
+            "Hex_Snowman"
           ],
           "Next": {
             "Type": "ModifyInventory",

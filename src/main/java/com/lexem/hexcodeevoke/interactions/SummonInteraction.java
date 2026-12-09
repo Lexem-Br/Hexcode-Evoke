@@ -29,7 +29,7 @@ import com.hypixel.hytale.server.core.universe.world.chunk.section.BlockSection;
 import com.hypixel.hytale.server.core.universe.world.storage.ChunkStore;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.validators.NPCRoleValidator;
 import it.unimi.dsi.fastutil.Pair;
 import org.joml.Vector3d;
@@ -124,7 +124,7 @@ public class SummonInteraction extends EvokeSimpleInteraction {
 
         accessor.run(store -> {
             Vector3d blockVector = new Vector3d(position.x, position.y + 1, position.z);
-            Pair<Ref<EntityStore>, NPCEntity> npcPair = NPCPlugin.get().spawnEntity(store, roleIndex, blockVector, blockRotation, null, null);
+            Pair<Ref<EntityStore>, NPCComponent> npcPair = NPCPlugin.get().spawnEntity(store, roleIndex, blockVector, blockRotation, null, null);
             if (npcPair == null) {
                 LOGGER.atWarning().log("[hexcode evoke] Unable to spawn %s at %d %d %d", entityId, position.x, position.y, position.z);
                 return;

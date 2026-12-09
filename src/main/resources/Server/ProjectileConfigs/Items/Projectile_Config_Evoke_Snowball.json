@@ -1,0 +1,45 @@
+{
+  "$Comment": "Thrown snowball. Uses ProjectileConfig instead of the legacy Projectiles asset because only this system tells the miss interaction which block was hit, so Evoke:SnowImpact can leave snow on that face.",
+  "Model": "Evoke_Snowball",
+  "Physics": {
+    "Type": "Standard",
+    "Gravity": 20,
+    "TerminalVelocityAir": 40,
+    "TerminalVelocityWater": 15,
+    "Bounciness": 0.0,
+    "SticksVertically": true
+  },
+  "LaunchForce": 40,
+  "Interactions": {
+    "ProjectileHit": {
+      "Cooldown": {
+        "Cooldown": 0
+      },
+      "Interactions": [
+        {
+          "Type": "DamageEntity",
+          "DamageCalculator": {
+            "Type": "Absolute",
+            "BaseDamage": {
+              "Physical": 1
+            }
+          },
+          "Next": "Evoke_Snowball_Break",
+          "Blocked": "Evoke_Snowball_Break",
+          "Failed": "Evoke_Snowball_Break"
+        }
+      ]
+    },
+    "ProjectileMiss": {
+      "Cooldown": {
+        "Cooldown": 0
+      },
+      "Interactions": [
+        {
+          "Type": "Evoke:SnowImpact"
+        },
+        "Evoke_Snowball_Break"
+      ]
+    }
+  }
+}

@@ -334,13 +334,13 @@
           "interpolationType": "linear"
         },
         {
-          "time": 19,
+          "time": 17,
           "delta": {"x": 1, "y": 0, "z": 0, "w": 0},
           "interpolationType": "linear"
         },
         {
           "time": 39,
-          "delta": {"x": 0, "y": 0, "z": 0, "w": -1},
+          "delta": {"x": 0.00873, "y": 0, "z": 0, "w": -0.99996},
           "interpolationType": "linear"
         },
         {

@@ -531,7 +531,7 @@ public class EvokeBookPage extends InteractiveCustomUIPage<EvokeBookPage.EvokeBo
             commandBuilder.append(container, ("Pages/" + cardNameFile + ".ui"));
 
             commandBuilder.set(selector + " #HCIcon.ItemId", getBlockId(hexCreature));
-            commandBuilder.set(selector + " #HCName.Text", HexCreatureNames.display(hexCreature));
+            HexCreatureNames.setLabel(commandBuilder, selector + " #HCName.Text", hexCreature);
             commandBuilder.set(selector + " #NameInput.Value", HexCreatureNames.text(hexCreature, this.playerRef.getLanguage()));
             commandBuilder.set(selector + " #ShowName.Value", hexCreature.getShowName());
             setCardLifeEssence(commandBuilder, selector, hexCreature, store);

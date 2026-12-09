@@ -7,7 +7,7 @@ import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.component.query.Query;
 import com.hypixel.hytale.component.system.HolderSystem;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.lexem.hexcodeevoke.components.HexCreatureComponent;
 import com.lexem.hexcodeevoke.components.HexCreatureMinionComponent;
 import com.lexem.hexcodeevoke.hexitems.AllowedHexCreatureMinionsAsset;
@@ -20,7 +20,7 @@ public class HexCreatureComponentsSystem extends HolderSystem<EntityStore> {
 
     @Override
     public void onEntityAdd(@Nonnull Holder<EntityStore> holder, @Nonnull AddReason addReason, @Nonnull Store<EntityStore> store) {
-        NPCEntity npc = holder.getComponent(NPCEntity.getComponentType());
+        NPCComponent npc = holder.getComponent(NPCComponent.getComponentType());
         assert npc != null;
 
         String npcTypeId = npc.getNPCTypeId();
@@ -44,6 +44,6 @@ public class HexCreatureComponentsSystem extends HolderSystem<EntityStore> {
     @Nullable
     @Override
     public Query<EntityStore> getQuery() {
-        return NPCEntity.getComponentType();
+        return NPCComponent.getComponentType();
     }
 }

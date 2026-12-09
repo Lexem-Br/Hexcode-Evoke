@@ -264,10 +264,9 @@ public final class VoidArenaManager {
     public static boolean stopEventNow(@Nonnull World world) {
         Store<EntityStore> store = world.getEntityStore().getStore();
         WorldEventManager manager = store.getResource(WorldEventManager.getResourceType());
-        if (manager == null) return false;
 
         var running = manager.allOf(EVENT_NOW);
-        if (running == null || running.isEmpty()) return false;
+        if (running.isEmpty()) return false;
 
         EventStopAction.stopEvent(store, EVENT_NOW, (event, asset) -> asset.equals(event.asset));
         return true;
@@ -297,10 +296,8 @@ public final class VoidArenaManager {
         holder.addComponent(Nameplate.getComponentType(), new Nameplate(encounter));
         holder.ensureComponent(HiddenFromAdventurePlayers.getComponentType());
         Model marker = EncounterManagerPlugin.get().getMarkerModel();
-        if (marker != null) {
-            holder.addComponent(ModelComponent.getComponentType(), new ModelComponent(marker));
-            holder.addComponent(PersistentModel.getComponentType(), new PersistentModel(marker.toReference()));
-        }
+        holder.addComponent(ModelComponent.getComponentType(), new ModelComponent(marker));
+        holder.addComponent(PersistentModel.getComponentType(), new PersistentModel(marker.toReference()));
 
         Ref<EntityStore> encounterRef = store.addEntity(holder, AddReason.SPAWN);
         if (encounterRef == null || !encounterRef.isValid()) {

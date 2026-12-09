@@ -11,7 +11,7 @@ import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
 import com.hypixel.hytale.server.npc.corecomponents.lifecycle.ActionSpawn;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.lexem.hexcodeevoke.npc.actions.voidarena.builders.BuilderActionVoidArenaSpawn;
 import com.lexem.hexcodeevoke.utils.voidarena.VoidArenaManager;
 import org.joml.Vector3d;
@@ -38,7 +38,7 @@ public class ActionVoidArenaSpawn extends ActionSpawn {
     }
 
     @Override
-    protected void postSpawn(@Nonnull NPCEntity npcComponent, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+    protected void postSpawn(@Nonnull NPCComponent npcComponent, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         disableHealthRegen(ref, store);
         placeOnSpawner(ref, store);
         playSpawnParticles(ref, store);
@@ -52,7 +52,7 @@ public class ActionVoidArenaSpawn extends ActionSpawn {
         if (regenState != null) regenState.setRegenEnabled(false);
     }
 
-    private void scatter(@Nonnull NPCEntity npcComponent, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
+    private void scatter(@Nonnull NPCComponent npcComponent, @Nonnull Ref<EntityStore> ref, @Nonnull Store<EntityStore> store) {
         if (scatterDistanceRange[1] <= 0 || parent == null || !parent.isValid()) return;
         TransformComponent spawner = store.getComponent(parent, TransformComponent.getComponentType());
         TransformComponent spawned = store.getComponent(ref, TransformComponent.getComponentType());

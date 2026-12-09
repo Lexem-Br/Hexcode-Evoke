@@ -8,6 +8,7 @@ import com.hypixel.hytale.protocol.BlockMaterial;
 import com.hypixel.hytale.server.core.modules.entity.component.BoundingBox;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.teleport.Teleport;
+import com.hypixel.hytale.server.core.modules.physics.component.Velocity;
 import com.hypixel.hytale.server.core.modules.physics.util.PhysicsMath;
 import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.ParticleUtil;
@@ -15,7 +16,7 @@ import com.hypixel.hytale.server.core.universe.world.World;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.asset.builder.BuilderSupport;
 import com.hypixel.hytale.server.npc.corecomponents.ActionBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.instructions.ExecutionSupport;
 import com.hypixel.hytale.server.npc.movement.controllers.MotionController;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
@@ -61,11 +62,11 @@ public class ActionVoidArenaBlink extends ActionBase {
 
         Rotation3f rotation = transform.getRotation();
         store.addComponent(ref, Teleport.getComponentType(), Teleport.createExact(destination, facePlayer(destination, rotation, store)));
-        NPCEntity npc = store.getComponent(ref, NPCEntity.getComponentType());
-        if (npc != null) {
-            npc.storeTickStartPosition(destination);
-            npc.setCurrentFallDistance(0.0);
-        }
+        NPCComponent npc = store.getComponent(ref, NPCComponent.getComponentType());
+        if (npc != null) npc.storeTickStartPosition(destination);
+        motionController.clearExternalForces();
+        Velocity velocity = store.getComponent(ref, Velocity.getComponentType());
+        if (velocity != null) velocity.setZero();
         spawnParticles(origin, store);
         spawnParticles(destination, store);
         return true;

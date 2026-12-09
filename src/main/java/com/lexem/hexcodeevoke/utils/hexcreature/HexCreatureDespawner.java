@@ -11,7 +11,7 @@ import com.hypixel.hytale.server.core.inventory.InventoryComponent;
 import com.hypixel.hytale.server.core.inventory.ItemStack;
 import com.hypixel.hytale.server.core.inventory.container.CombinedItemContainer;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.util.InventoryHelper;
 import com.lexem.hexcodeevoke.components.EvokerComponent;
@@ -88,7 +88,7 @@ public final class HexCreatureDespawner {
     }
 
     private void run() {
-        NPCEntity npcComponent = store.getComponent(npcRef, Objects.requireNonNull(NPCEntity.getComponentType()));
+        NPCComponent npcComponent = store.getComponent(npcRef, Objects.requireNonNull(NPCComponent.getComponentType()));
         if (npcComponent == null) return;
 
         if (!revertToBlock) dropHCItem(npcComponent);
@@ -133,7 +133,7 @@ public final class HexCreatureDespawner {
         }
     }
 
-    private void dropHCItem(NPCEntity npcComponent) {
+    private void dropHCItem(NPCComponent npcComponent) {
         HexCreatureComponent hexCreatureComponent = store.getComponent(npcRef, HexCreatureComponent.getComponentType());
         if (hexCreatureComponent == null || hexCreatureComponent.getEvokerUUID() == null) return;
 

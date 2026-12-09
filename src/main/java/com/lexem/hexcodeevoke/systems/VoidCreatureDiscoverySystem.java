@@ -16,7 +16,7 @@ import com.hypixel.hytale.server.core.universe.PlayerRef;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.core.util.NotificationUtil;
 import com.hypixel.hytale.server.npc.NPCPlugin;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.lexem.hexcodeevoke.components.EvokerComponent;
 import com.lexem.hexcodeevoke.memories.VoidCreatureMemoryProvider;
 import com.lexem.hexcodeevoke.utils.voidarena.VoidCreatures;
@@ -57,7 +57,7 @@ public class VoidCreatureDiscoverySystem extends DelayedEntitySystem<EntityStore
         PlayerRef playerRefComponent = archetypeChunk.getComponent(index, PlayerRef.getComponentType());
         Set<String> handled = new HashSet<>();
         for (Ref<EntityStore> npcRef : new ArrayList<>(results)) {
-            NPCEntity npc = commandBuffer.getComponent(npcRef, NPCEntity.getComponentType());
+            NPCComponent npc = commandBuffer.getComponent(npcRef, NPCComponent.getComponentType());
             VoidCreatures.VoidCreature creature = npc != null ? VoidCreatures.byRole(npc.getRoleName()) : null;
             if (creature == null || !handled.add(creature.id())) continue;
 

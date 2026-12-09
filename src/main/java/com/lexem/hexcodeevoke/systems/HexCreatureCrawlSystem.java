@@ -14,7 +14,7 @@ import com.hypixel.hytale.server.core.entity.movement.MovementStatesComponent;
 import com.hypixel.hytale.server.core.modules.entity.component.TransformComponent;
 import com.hypixel.hytale.server.core.modules.entity.tracker.EntityTrackerSystems;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.systems.MovementStatesSystem;
 import com.hypixel.hytale.server.npc.systems.RoleSystems;
 import com.lexem.hexcodeevoke.components.HexCreatureComponent;
@@ -76,7 +76,7 @@ public class HexCreatureCrawlSystem extends EntityTickingSystem<EntityStore> {
     @Override
     public Query<EntityStore> getQuery() {
         return Query.and(
-                NPCEntity.getComponentType(),
+                NPCComponent.getComponentType(),
                 HexCreatureComponent.getComponentType(),
                 TransformComponent.getComponentType(),
                 MovementStatesComponent.getComponentType()

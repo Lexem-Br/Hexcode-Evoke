@@ -25,7 +25,7 @@ import com.hypixel.hytale.server.core.modules.entity.item.ItemComponent;
 import com.hypixel.hytale.server.core.modules.entity.item.PickupItemComponent;
 import com.hypixel.hytale.server.core.modules.entity.item.PreventPickup;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.lexem.hexcodeevoke.components.HexCreatureComponent;
 import com.lexem.hexcodeevoke.hexitems.AllowedHexItemsAsset;
 import com.lexem.hexcodeevoke.utils.essence.LifeEssenceUtils;
@@ -250,6 +250,6 @@ public class HexCreatureLifeEssenceSystem extends EntityTickingSystem<EntityStor
     @Nullable
     @Override
     public Query<EntityStore> getQuery() {
-        return Query.and(HexCreatureComponent.getComponentType(), NPCEntity.getComponentType());
+        return Query.and(HexCreatureComponent.getComponentType(), NPCComponent.getComponentType());
     }
 }

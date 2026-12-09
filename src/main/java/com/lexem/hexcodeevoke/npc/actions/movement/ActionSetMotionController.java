@@ -4,7 +4,7 @@ import com.hypixel.hytale.component.Ref;
 import com.hypixel.hytale.component.Store;
 import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
 import com.hypixel.hytale.server.npc.corecomponents.ActionBase;
-import com.hypixel.hytale.server.npc.entities.NPCEntity;
+import com.hypixel.hytale.server.npc.components.NPCComponent;
 import com.hypixel.hytale.server.npc.instructions.ExecutionSupport;
 import com.hypixel.hytale.server.npc.role.Role;
 import com.hypixel.hytale.server.npc.sensorinfo.InfoProvider;
@@ -27,7 +27,7 @@ public class ActionSetMotionController extends ActionBase {
         Role role = executionSupport.getRole();
         if (role == null || !role.hasMotionController(motionController)) return false;
 
-        NPCEntity npcComponent = store.getComponent(npcRef, NPCEntity.getComponentType());
+        NPCComponent npcComponent = store.getComponent(npcRef, NPCComponent.getComponentType());
         if (npcComponent == null) return false;
 
         return role.setActiveMotionController(npcRef, npcComponent, motionController, store);

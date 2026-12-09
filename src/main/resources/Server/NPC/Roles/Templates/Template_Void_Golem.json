@@ -58,7 +58,8 @@
           },
           "DamageEffects": {
             "Knockback": {
-              "Force": -10
+              "Type": "Radial",
+              "Force": 10
             }
           },
           "Next": {
@@ -82,7 +83,8 @@
           },
           "DamageEffects": {
             "Knockback": {
-              "Force": -10
+              "Type": "Radial",
+              "Force": 10
             }
           },
           "Next": {
@@ -106,7 +108,8 @@
           },
           "DamageEffects": {
             "Knockback": {
-              "Force": -10
+              "Type": "Radial",
+              "Force": 10
             }
           },
           "Next": {
@@ -130,7 +133,8 @@
           },
           "DamageEffects": {
             "Knockback": {
-              "Force": -10
+              "Type": "Radial",
+              "Force": 10
             }
           },
           "Next": {
@@ -154,7 +158,8 @@
           },
           "DamageEffects": {
             "Knockback": {
-              "Force": -10
+              "Type": "Radial",
+              "Force": 10
             }
           },
           "Next": {
@@ -178,7 +183,8 @@
           },
           "DamageEffects": {
             "Knockback": {
-              "Force": -10
+              "Type": "Radial",
+              "Force": 10
             }
           },
           "Next": {
@@ -202,7 +208,8 @@
           },
           "DamageEffects": {
             "Knockback": {
-              "Force": -10
+              "Type": "Radial",
+              "Force": 10
             }
           },
           "Next": {

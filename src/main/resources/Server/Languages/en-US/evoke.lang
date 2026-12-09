@@ -51,6 +51,7 @@ npcRoles.Hex_Pumpkin_Orange.name=Hex Pumpkin Orange
 npcRoles.Hex_Pumpkin_Yellow.name=Hex Pumpkin Yellow
 npcRoles.Wisp_Torch.name=Wisp Torch
 npcRoles.Creeping_Torch.name=Creeping Torch
+npcRoles.Hex_Snowman.name=Hex Snowman
 
 workbench.benchCategories.evoke=Hexcode Evoke
 
@@ -132,6 +133,7 @@ book.creatures.Hex_Broom.description=Wanders randomly around the area, collects 
 book.creatures.Arcane_Codex.description=A flying book that keeps track of the items in the chests it has seen.\n\nSend it to a location with a wand and it explores the chests nearby, memorizing their contents.\n\nInteract with it to search for an item: it flies to the nearest chest that has it and waits there.
 book.creatures.Wisp_Torch.description=A torch with wings that flies beside you, lighting the way.\n\nWhen reverted or despawned, it becomes a standing torch.
 book.creatures.Creeping_Torch.description=A torch that walks on four legs and lights the way.\n\nIt climbs walls and jumps up single blocks. Send it with a wand to any wall or ceiling and it crawls there over the surfaces.
+book.creatures.Hex_Snowman.description=A cheerful snowman that wanders around the area and leaves a trail of snow wherever it walks.\n\nThe snow breaks with a single hit and drops a snowball.
 
 life_essence.low.title=Low Essence of Life
 life_essence.low.description={name} has {stored} / {capacity} Essence of Life left
@@ -139,6 +141,13 @@ life_essence.depleted.title=Out of Essence of Life
 life_essence.depleted.description={name} ran out of Essence of Life and returned to its original form
 items.Essence_Tray.name=Essence Tray
 items.Essence_Tray.description=A small tray with <b>5 slots</b> that only holds <b>Essence of Life</b>.
+items.Evoke_Snow_Layer.name=Snow Layer
+items.Evoke_Snow_Wall.name=Snow Wall Layer
+items.Evoke_Snow_Edge.name=Snow Edge Layer
+items.Evoke_Snow_Corner.name=Snow Corner Layer
+items.Evoke_Snow_Nook.name=Snow Nook Layer
+items.Evoke_Snowball.name=Snowball
+items.Evoke_Snowball.description=A handful of packed snow, ready to be thrown.
 
 unlock.title=New Hex Creature registered
 unlock.description={name} was registered in the Evoke Book

@@ -1,0 +1,69 @@
+{
+  "TranslationProperties": {
+    "Name": "evoke.items.Evoke_Snow_Layer.name"
+  },
+  "PlayerAnimationsId": "Block",
+  "Recipe": {
+    "TimeSeconds": 1,
+    "Input": [
+      {
+        "ItemId": "Evoke_Snowball",
+        "Quantity": 1
+      }
+    ],
+    "BenchRequirement": [
+      {
+        "Id": "Alchemybench",
+        "Categories": [
+          "Alchemy_Hexcode_Evoke"
+        ]
+      }
+    ]
+  },
+  "BlockType": {
+    "Material": "Empty",
+    "DrawType": "Model",
+    "Opacity": "Transparent",
+    "Group": "Snow",
+    "CustomModel": "Blocks/Snow_Layer/Snow_Layer.blockymodel",
+    "CustomModelTexture": [
+      {
+        "Texture": "BlockTextures/Soil_Snow.png",
+        "Weight": 1
+      }
+    ],
+    "HitboxType": "Block_Flat",
+    "Flags": {},
+    "Gathering": {
+      "Soft": {
+        "ItemId": "Evoke_Snowball"
+      }
+    },
+    "Support": {
+      "Down": [
+        {
+          "FaceType": "Full"
+        }
+      ]
+    },
+    "BlockParticleSetId": "Snow",
+    "ParticleColor": "#ddf0f4",
+    "BlockSoundSetId": "Snow",
+    "PhysicalMaterialId": "Snow",
+    "TextureComputedColor": "#DCF1F5"
+  },
+  "Icon": "Icons/ItemsGenerated/Evoke_Snow_Layer.png",
+  "ItemSoundSetId": "ISS_Blocks_Soft",
+  "IconProperties": {
+    "Scale": 0.5882300138473511,
+    "Rotation": [
+      22.5,
+      45,
+      22.5
+    ],
+    "Translation": [
+      0,
+      -3
+    ]
+  }
+}

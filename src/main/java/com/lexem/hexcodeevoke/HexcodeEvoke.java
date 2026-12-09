@@ -208,6 +208,7 @@ public class HexcodeEvoke extends JavaPlugin {
         npcPlugin.registerCoreComponentType("Evoke:FinishRefuel", BuilderActionFinishRefuel::new);
         npcPlugin.registerCoreComponentType("Evoke:SnapToBlockCenter", BuilderActionSnapToBlockCenter::new);
         npcPlugin.registerCoreComponentType("Evoke:TransportItems", BuilderActionTransportItems::new);
+        npcPlugin.registerCoreComponentType("Evoke:LaySnow", BuilderActionLaySnow::new);
         npcPlugin.registerCoreComponentType("Evoke:VoidArenaWave", () -> new BuilderActionVoidArenaWave(false));
         npcPlugin.registerCoreComponentType("Evoke:VoidArenaWaveCleared", () -> new BuilderActionVoidArenaWave(true));
         npcPlugin.registerCoreComponentType("Evoke:VoidArenaVictory", BuilderActionVoidArenaVictory::new);
@@ -383,6 +384,7 @@ public class HexcodeEvoke extends JavaPlugin {
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:OpenVoidArenaPortal", OpenVoidArenaPortalInteraction.class, OpenVoidArenaPortalInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:DeflectableProjectile", DeflectableProjectileInteraction.class, DeflectableProjectileInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:HitDetailEffect", HitDetailEffectInteraction.class, HitDetailEffectInteraction.CODEC);
+        this.getCodecRegistry(Interaction.CODEC).register("Evoke:SnowImpact", SnowImpactInteraction.class, SnowImpactInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:UnlockHexCreature", UnlockHexCreatureInteraction.class, UnlockHexCreatureInteraction.CODEC);
         this.getCodecRegistry(Interaction.CODEC).register("Evoke:UnlockRecipe", UnlockRecipeInteraction.class, UnlockRecipeInteraction.CODEC);
     }
