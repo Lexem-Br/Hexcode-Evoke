@@ -143,6 +143,9 @@ items.Essence_Tray.name=Bandeja de Essência
 items.Essence_Tray.description=Uma pequena bandeja com <b>5 espaços</b> que só guarda <b>Essência de Vida</b>.
 items.Evoke_Snow_Layer.name=Camada de Neve
 items.Evoke_Snow_Wall.name=Camada de Neve na Parede
+items.Evoke_Snow_Edge.name=Camada de Neve em L
+items.Evoke_Snow_Corner.name=Camada de Neve na Quina
+items.Evoke_Snow_Nook.name=Camada de Neve com 3 Lados
 items.Evoke_Snowball.name=Bola de Neve
 items.Evoke_Snowball.description=Um punhado de neve compactada, pronto para ser arremessado.
 

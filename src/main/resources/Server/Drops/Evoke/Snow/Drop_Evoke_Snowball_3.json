@@ -1,0 +1,11 @@
+{
+  "$Comment": "Snow shape made of 3 snowballs gives them all back.",
+  "Container": {
+    "Type": "Single",
+    "Item": {
+      "ItemId": "Evoke_Snowball",
+      "QuantityMin": 3,
+      "QuantityMax": 3
+    }
+  }
+}

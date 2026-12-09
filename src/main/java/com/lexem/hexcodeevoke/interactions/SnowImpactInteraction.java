@@ -30,25 +30,21 @@ import org.joml.Vector4d;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.EnumSet;
 import java.util.Map;
+import java.util.Set;
 
 public class SnowImpactInteraction extends SimpleInstantInteraction {
-    private String floorBlock = "Evoke_Snow_Layer";
-    private String wallBlock = "Evoke_Snow_Wall";
+    private String[] blocks = new String[]{"Evoke_Snow_Layer", "Evoke_Snow_Wall", "Evoke_Snow_Edge", "Evoke_Snow_Corner", "Evoke_Snow_Nook"};
     private String[] skipBlocks = new String[]{"*Snow*"};
 
     public static final BuilderCodec<SnowImpactInteraction> CODEC = BuilderCodec
             .builder(SnowImpactInteraction.class, SnowImpactInteraction::new, SimpleInstantInteraction.CODEC)
-            .documentation("Leaves snow on the face of the block a projectile hit: the floor block on top, the wall block against a side, nothing underneath.")
-            .append(new KeyedCodec<>("FloorBlock", Codec.STRING),
-                    (o, v) -> o.floorBlock = v,
-                    o -> o.floorBlock)
-            .documentation("Block placed above the hit block when the projectile lands on its top face.")
-            .add()
-            .append(new KeyedCodec<>("WallBlock", Codec.STRING),
-                    (o, v) -> o.wallBlock = v,
-                    o -> o.wallBlock)
-            .documentation("Block placed next to the hit block when the projectile hits a side face. It is rotated so its Support face touches the hit block.")
+            .documentation("Leaves snow on the face of the block a projectile hit, next to that face. Snow already in that cell grows to cover the new face too, such as floor plus wall. Nothing happens on a bottom face.")
+            .append(new KeyedCodec<>("Blocks", Codec.STRING_ARRAY),
+                    (o, v) -> o.blocks = v,
+                    o -> o.blocks)
+            .documentation("Snow shapes. Each one covers the faces its Support asks for; the shape and yaw rotation whose Support matches the covered faces is placed.")
             .add()
             .append(new KeyedCodec<>("SkipBlocks", Codec.STRING_ARRAY),
                     (o, v) -> o.skipBlocks = v,
@@ -78,18 +74,43 @@ public class SnowImpactInteraction extends SimpleInstantInteraction {
 
         Vector3ic normal = face.getDirection();
         Vector3i target = new Vector3i(x + normal.x(), y + normal.y(), z + normal.z());
-        if (!isAir(world, target)) return;
+        Set<BlockFace> covered = coveredFaces(world, target);
+        if (covered == null) return;
 
-        if (face == BlockFace.UP) {
-            BlockUtils.setBlock(world, target, floorBlock, RotationTuple.NONE_INDEX, SetBlockSettings.NONE);
+        BlockFace newFace = BlockFace.flip(face);
+        if (!covered.add(newFace)) return;
+
+        for (String blockId : blocks) {
+            BlockType shape = BlockType.getAssetMap().getAsset(blockId);
+            if (shape == null) continue;
+            int rotation = rotationCovering(shape, covered);
+            if (rotation < 0) continue;
+            BlockUtils.setBlock(world, target, blockId, rotation, SetBlockSettings.NONE);
             return;
         }
+    }
 
-        BlockType wallType = BlockType.getAssetMap().getAsset(wallBlock);
-        if (wallType == null) return;
-        int rotation = rotationSupportedBy(wallType, BlockFace.flip(face));
-        if (rotation < 0) return;
-        BlockUtils.setBlock(world, target, wallBlock, rotation, SetBlockSettings.NONE);
+    /** Faces already covered by snow in the cell: none for air, null when something else is there. */
+    @Nullable
+    private Set<BlockFace> coveredFaces(@Nonnull World world, @Nonnull Vector3i pos) {
+        BlockSection section = getSection(world, pos.x, pos.y, pos.z);
+        if (section == null) return null;
+        int blockId = section.get(pos.x, pos.y, pos.z);
+        Set<BlockFace> faces = EnumSet.noneOf(BlockFace.class);
+        if (blockId == BlockType.EMPTY_ID) return faces;
+
+        BlockType blockType = BlockType.getAssetMap().getAsset(blockId);
+        if (blockType == null || !isShape(blockType.getId())) return null;
+        Map<BlockFace, RequiredBlockFaceSupport[]> support = blockType.getSupport(section.getRotationIndex(pos.x, pos.y, pos.z));
+        if (support != null) faces.addAll(support.keySet());
+        return faces;
+    }
+
+    private boolean isShape(@Nonnull String blockId) {
+        for (String shape : blocks) {
+            if (shape.equals(blockId)) return true;
+        }
+        return false;
     }
 
     @Override
@@ -120,19 +141,14 @@ public class SnowImpactInteraction extends SimpleInstantInteraction {
         return BlockFace.UP;
     }
 
-    /** First yaw rotation whose Support asks for the given face, or -1. */
-    private static int rotationSupportedBy(@Nonnull BlockType blockType, @Nonnull BlockFace face) {
+    /** Yaw rotation whose Support asks for exactly these faces, or -1. */
+    private static int rotationCovering(@Nonnull BlockType blockType, @Nonnull Set<BlockFace> faces) {
         for (Rotation yaw : Rotation.values()) {
             int index = RotationTuple.index(yaw, Rotation.None, Rotation.None);
             Map<BlockFace, RequiredBlockFaceSupport[]> support = blockType.getSupport(index);
-            if (support != null && support.containsKey(face)) return index;
+            if (support != null && support.keySet().equals(faces)) return index;
         }
         return -1;
-    }
-
-    private static boolean isAir(@Nonnull World world, @Nonnull Vector3i pos) {
-        BlockSection section = getSection(world, pos.x, pos.y, pos.z);
-        return section != null && section.get(pos.x, pos.y, pos.z) == BlockType.EMPTY_ID;
     }
 
     private boolean isSkipped(@Nonnull BlockType blockType) {
