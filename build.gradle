@@ -17,8 +17,8 @@ configurations {
 }
 
 dependencies {
-   vineImplementation files('lib/Hexcode-0.12.1.jar')
-    // vineImplementation('curse.maven:hexcode-1448311:9252588')
+//    vineImplementation files('lib/Hexcode-0.12.1.jar')
+    vineImplementation('curse.maven:hexcode-1448311:10593766')
     shadowBundle('com.riprod:patchly:3.+')
 
     testImplementation platform('org.junit:junit-bom:5.10.5')
