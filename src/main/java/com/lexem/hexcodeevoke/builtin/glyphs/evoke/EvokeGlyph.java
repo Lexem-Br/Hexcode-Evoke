@@ -1,70 +1,47 @@
 package com.lexem.hexcodeevoke.builtin.glyphs.evoke;
 
-import com.hypixel.hytale.component.CommandBuffer;
-import com.hypixel.hytale.component.Ref;
-import com.hypixel.hytale.server.core.universe.world.storage.EntityStore;
-import com.lexem.hexcodeevoke.builtin.glyphs.evoke.style.EvokeStyle;
 import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureUtils;
 import com.riprod.hexcode.api.event.GlyphFizzleEvent;
 import com.riprod.hexcode.api.execution.HexExecuter;
+import com.riprod.hexcode.core.common.effects.component.EffectSlot;
+import com.riprod.hexcode.core.common.effects.utils.EffectRenderer;
 import com.riprod.hexcode.core.common.execution.context.HexContext;
 import com.riprod.hexcode.core.common.glyphs.component.Glyph;
-import com.riprod.hexcode.core.common.glyphs.component.GlyphHandler;
+import com.riprod.hexcode.core.common.glyphs.registry.GlyphAsset;
 import com.riprod.hexcode.core.common.glyphs.variables.BlockVar;
-import com.riprod.hexcode.core.common.glyphs.variables.EntityVar;
-import com.riprod.hexcode.core.common.glyphs.variables.HexVar;
-import com.riprod.hexcode.utils.HexVarUtil;
-import org.joml.Vector3d;
+import com.riprod.hexcode.core.common.protection.BlockAction;
+import com.riprod.hexcode.core.common.protection.HexProtection;
 import org.joml.Vector3i;
 
-public class EvokeGlyph implements GlyphHandler {
-    public static final String ID = "Evoke";
-
-    @Override
-    public String getId() {
-        return ID;
-    }
+public class EvokeGlyph extends GlyphAsset {
+    public static final String TYPE = "Evoke";
 
     @Override
     public void execute(Glyph glyph, HexContext hexContext) {
-        HexVar target = glyph.readSlot(EvokeSlots.TARGET, hexContext);
-
-        if (target == null) {
-            HexExecuter.fail(glyph, hexContext, GlyphFizzleEvent.Reason.HANDLER_FAILED,"Target required");
+        var target = glyph.readSlot(EvokeSlots.TARGET, hexContext);
+        if (!(target instanceof BlockVar blockVar) || blockVar.getValue() == null) {
+            HexExecuter.fail(glyph, hexContext, GlyphFizzleEvent.Reason.HANDLER_FAILED, "Target must be a Block");
             return;
         }
 
-        EntityVar entityVar = HexVarUtil.resolveEntityVar(target, hexContext);
-        BlockVar blockVar = entityVar == null ? HexVarUtil.resolveBlockVar(target, hexContext) : null;
-        if (blockVar != null) {
-            handleBlockTarget(glyph, hexContext, blockVar);
-        } else {
-            HexExecuter.fail(glyph, hexContext, GlyphFizzleEvent.Reason.HANDLER_FAILED,"Target must be a Block");
-            return;
-        }
-
+        evokeBlock(glyph, hexContext, blockVar.getValue());
         HexExecuter.continueFromSlot(glyph, Glyph.NEXT_SLOT, hexContext);
     }
 
-    private void handleBlockTarget(
-            Glyph glyph,
-            HexContext hexContext,
-            BlockVar blockVar
-    ) {
-        CommandBuffer<EntityStore> accessor = hexContext.getAccessor();
-        Vector3i blockPos = blockVar.getValue();
+    private void evokeBlock(Glyph glyph, HexContext hexContext, Vector3i blockPos) {
+        var accessor = hexContext.getAccessor();
+        var caster = hexContext.getRootRef();
+        if (!caster.isValid()) return;
 
-        Ref<EntityStore> refESPlayer = hexContext.getCasterRef(accessor);
-        if (refESPlayer == null) return;
+        var world = accessor.getExternalData().getWorld();
+        if (!HexProtection.canModifyBlock(world, caster, accessor, new Vector3i(blockPos), BlockAction.BREAK)) {
+            HexProtection.notifyBlocked(caster, accessor, getId());
+            return;
+        }
 
-        Vector3d blockVector = new Vector3d(blockPos.x + 0.5, blockPos.y, blockPos.z + 0.5);
+        if (!HexCreatureUtils.trySpawnHexCreature(blockPos, caster, accessor)) return;
 
-        boolean spawned = HexCreatureUtils.trySpawnHexCreature(blockPos, refESPlayer, accessor);
-        if (!spawned) return;
-
-        EvokeStyle.renderImpact(accessor, blockVector, hexContext);
-
+        EffectRenderer.render(EffectSlot.Block, this, hexContext, EffectRenderer.blockCenter(blockPos), accessor);
         glyph.writeOutput(new BlockVar(blockPos), hexContext);
     }
-
 }
