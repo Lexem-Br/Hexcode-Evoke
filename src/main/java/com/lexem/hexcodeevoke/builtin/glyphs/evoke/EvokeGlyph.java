@@ -35,7 +35,7 @@ public class EvokeGlyph extends GlyphAsset {
 
         var world = accessor.getExternalData().getWorld();
         if (!HexProtection.canModifyBlock(world, caster, accessor, new Vector3i(blockPos), BlockAction.BREAK)) {
-            HexProtection.notifyBlocked(caster, accessor, getId());
+            EffectsUtils.fizzle(glyph, hexContext, new BlockVar(blockPos), "This block is protected");
             return;
         }
 
