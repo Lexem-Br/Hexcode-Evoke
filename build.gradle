@@ -39,7 +39,7 @@ hytaleTools {
     includesPack = project.includes_pack.toString().toBoolean()
     patchline = project.patchline.toString()
 
-    manifestOptionalDependencies='Riprod:Hexcode=^0.12.0,Riprod:Patchly=*,Hytale:Memories=*'
+    manifestOptionalDependencies='Riprod:Hexcode=^0.12.1,Riprod:Patchly=*,Hytale:Memories=*'
 
     debugEnabled = true
     debugSuspend = false

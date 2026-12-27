@@ -4,7 +4,7 @@ import com.lexem.hexcodeevoke.utils.hexcreature.HexCreatureUtils;
 import com.riprod.hexcode.api.event.GlyphFizzleEvent;
 import com.riprod.hexcode.api.execution.HexExecuter;
 import com.riprod.hexcode.core.common.effects.component.EffectSlot;
-import com.riprod.hexcode.core.common.effects.utils.EffectRenderer;
+import com.riprod.hexcode.core.common.effects.utils.EffectsUtils;
 import com.riprod.hexcode.core.common.execution.context.HexContext;
 import com.riprod.hexcode.core.common.glyphs.component.Glyph;
 import com.riprod.hexcode.core.common.glyphs.registry.GlyphAsset;
@@ -41,7 +41,7 @@ public class EvokeGlyph extends GlyphAsset {
 
         if (!HexCreatureUtils.trySpawnHexCreature(blockPos, caster, accessor)) return;
 
-        EffectRenderer.render(EffectSlot.Block, this, hexContext, EffectRenderer.blockCenter(blockPos), accessor);
+        EffectsUtils.render(EffectSlot.Block, this, hexContext, EffectsUtils.blockCenter(blockPos), accessor);
         glyph.writeOutput(new BlockVar(blockPos), hexContext);
     }
 }
