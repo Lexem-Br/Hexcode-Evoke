@@ -1,8 +1,7 @@
 {
-  "Parent": "Glyph_Template",
+  "Type": "Evoke",
   "Title": "hexcode.glyphs.Evoke.name",
   "Description": "hexcode.glyphs.Evoke.description",
-  "ModelPath": "Evoke",
   "BasePower": 1.0,
   "ManaConsumption": 0,
   "ShapeStructure": [
@@ -21,12 +20,14 @@
   ],
   "Slots": {
     "Target": {
+      "Type": "Input",
       "Parent": "Input",
       "Label": "hexcode.glyphs.Evoke.target.name",
       "Description": "hexcode.glyphs.Evoke.target.description",
       "Unique": true
     },
     "Next": {
+      "Type": "Next",
       "Parent": "Next",
       "Label": "hexcode.glyphs.Evoke.Next.name",
       "Description": "hexcode.glyphs.Evoke.Next.description"
